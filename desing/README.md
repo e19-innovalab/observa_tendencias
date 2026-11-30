@@ -14,8 +14,10 @@ Este espacio resume las decisiones de diseño, herramientas de trabajo, la organ
 
 * **Espacio Colaborativo Centralizado:** [Tablero de Miro](https://miro.com/app/board/uXjVHl5OIvM=/?share_link_id=915102261259)
 * **Archivo de Diseño UI:** [Figma Colaborativo](https://www.figma.com/design/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=3578-4937&t=0ZwKKf3gVneXRBs5-1) | [Prototipo Navegable (wireframes)](https://www.figma.com/proto/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=4010-7023&t=psCfvxM5nw6OYEpQ-1&scaling=min-zoom&content-scaling=fixed&page-id=3578%3A4937&starting-point-node-id=4010%3A7023&show-proto-sidebar=1)
+* **Entregables UI Finales (Repositorio):** [Ver galería de vistas finales](./final-ui/) *(Archivo histórico de borradores en [wireframes-archive](./wireframes-archive/))*
 * **Repositorio de Activos Exportados:** [Carpeta Google Drive - Diseño UX/UI](https://drive.google.com/drive/folders/1wFV2P4Krug6KoGZszjzpO06Nq6ueMoUx?usp=sharing)  
   *(Organizado en carpetas: Diagramas de flujo, Recursos gráficos, Sitemaps, Wireframes, Diseños finales UI)*
+* **Entregables UI Finales (Repositorio):** [Ver pantallas finales en GitHub](./final-ui/)
 
 ---
 
@@ -64,7 +66,8 @@ El diseño de la arquitectura de información se abordó mediante una metodolog�
   * **Consultas:** Acceso a las vistas públicas y privadas (incluyendo análisis, indicadores y alertas) en modo lectura, sin permisos de edición ni gestión.
   * **Editor:** Permisos de consulta sumando el acceso exclusivo al módulo de **Gestión de Datos** para la carga, actualización y administración de datasets.
   * **Administrador:** Control total del sistema, incluyendo todos los permisos anteriores más el acceso exclusivo a **Gestión de Usuarios** para la administración de accesos y roles de la plataforma.
-* **Modelado de Módulos y Taxonomía de Datos:** Definición conceptual de las pantallas y secciones clave (*Panorama Regional, Sectores, Ocupaciones, Habilidades y formación, Género, Experimentales, Metodología y fuentes, y Alertas*), estableciendo la jerarquía de filtros, la organización de métricas socioeconómicas, laborales y educativas, y la estructura para la administración de fuentes de datos.
+* **Modelado de Módulos y Taxonomía de Datos:** Definición conceptual de las pantallas y secciones clave (*Panorama Regional, Sectores, Ocupaciones, Habilidades y formación, Género, Experimentales, Metodología y fuentes y Alertas*), estableciendo la jerarquía de filtros, la organización de métricas socioeconómicas, laborales y educativas, y la estructura para la administración de fuentes de datos.
+
 ---
 
 ## 3. Diseño de Interfaz (UI) y Prototipado
