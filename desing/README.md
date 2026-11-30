@@ -17,7 +17,6 @@ Este espacio resume las decisiones de diseño, herramientas de trabajo, la organ
 * **Entregables Visuales (Repositorio):** [Ver Diseños Finales UI](./final-ui/) | [Ver Wireframes v5](./wireframes-archive/) | [Ver Recursos Gráficos](./recursos-graficos/)
 * **Repositorio de Activos Exportados:** [Carpeta Google Drive - Diseño UX/UI](https://drive.google.com/drive/folders/1wFV2P4Krug6KoGZszjzpO06Nq6ueMoUx?usp=sharing)  
   *(Organizado en carpetas: Diagramas de flujo, Recursos gráficos, Sitemaps, Wireframes, Diseños finales UI)*
-* **Entregables UI Finales (Repositorio):** [Ver pantallas finales en GitHub](./final-ui/)
 
 ---
 
