@@ -7,16 +7,15 @@ Este espacio resume las decisiones de diseño, herramientas de trabajo, la organ
 ## Equipo de Diseño UX/UI
 
 * **Gisella Franco** — Diseñadora UX/UI ([@kikyomu](https://github.com/kikyomu))
-* **Diego Ferreira** — Diseñador UX/UI ([@DieFerreira](https://github.com/DieFerreira))
-
+  
 ---
 
 ## Accesos Rápidos y Recursos Principales
 
-* **Espacio Colaborativo Centralizado:** [Tablero de Miro](https://miro.com/app/board/uXjVHI5DvM=/]https://miro.com/welcomeonboard/QWZCaXZGMXJwd1l0Z2FnVitETGFEQTMremtPZmJIWGo3VjBQTklVMGNheVFPaXA4cWJqK3ZiZTJFbW5neU56RnhJYmMrS0pVTnhxdjBYY0VLR1FtOHZOUUNHSnEwL1VvaWErR1A4VTdURDVUUVFTRUwrdU1JTWFrQUFMM09GcHNyVmtkMG5hNDA3dVlncnBvRVB2ZXBnPT0hdjE=?share_link_id=331330713620)
-* **Archivo de Diseño UI:** [Figma Colaborativo](https://www.figma.com/design/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=3316-2&t=ehEecnaBA0vnpZFF-1) | [Prototipo Navegable (wireframes)](https://www.figma.com/proto/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=3364-1721&p=f&t=aN25UvDngecOjWQS-1&scaling=min-zoom&content-scaling=fixed&page-id=3316%3A2&starting-point-node-id=3364%3A1721)
+* **Espacio Colaborativo Centralizado:** [Tablero de Miro](https://miro.com/app/board/uXjVHl5OIvM=/?share_link_id=915102261259)
+* **Archivo de Diseño UI:** [Figma Colaborativo](https://www.figma.com/design/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=3578-4937&t=0ZwKKf3gVneXRBs5-1) | [Prototipo Navegable (wireframes)](https://www.figma.com/proto/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=4010-7023&t=psCfvxM5nw6OYEpQ-1&scaling=min-zoom&content-scaling=fixed&page-id=3578%3A4937&starting-point-node-id=4010%3A7023&show-proto-sidebar=1)
 * **Repositorio de Activos Exportados:** [Carpeta Google Drive - Diseño UX/UI](https://drive.google.com/drive/folders/1wFV2P4Krug6KoGZszjzpO06Nq6ueMoUx?usp=sharing)  
-  *(Organizado en carpetas: Diagramas de flujo, Recursos gráficos, Sitemaps y Wireframes)*
+  *(Organizado en carpetas: Diagramas de flujo, Recursos gráficos, Sitemaps, Wireframes, Diseños finales UI)*
 
 ---
 
@@ -65,7 +64,7 @@ El diseño de la arquitectura de información se abordó mediante una metodolog�
   * **Consultas:** Acceso a las vistas públicas y privadas (incluyendo análisis, indicadores y alertas) en modo lectura, sin permisos de edición ni gestión.
   * **Editor:** Permisos de consulta sumando el acceso exclusivo al módulo de **Gestión de Datos** para la carga, actualización y administración de datasets.
   * **Administrador:** Control total del sistema, incluyendo todos los permisos anteriores más el acceso exclusivo a **Gestión de Usuarios** para la administración de accesos y roles de la plataforma.
-* **Modelado de Módulos y Taxonomía de Datos:** Definición conceptual de las pantallas y secciones clave (*Panorama Regional, Sectores, Ocupaciones, Habilidades y formación, Índices & Pulsos, Metodología y fuentes, y Alertas*), estableciendo la jerarquía de filtros, la organización de métricas socioeconómicas, laborales y educativas, y la estructura para la administración de fuentes de datos.
+* **Modelado de Módulos y Taxonomía de Datos:** Definición conceptual de las pantallas y secciones clave (*Panorama Regional, Sectores, Ocupaciones, Habilidades y formación, Género, Experimentales, Metodología y fuentes, y Alertas*), estableciendo la jerarquía de filtros, la organización de métricas socioeconómicas, laborales y educativas, y la estructura para la administración de fuentes de datos.
 ---
 
 ## 3. Diseño de Interfaz (UI) y Prototipado
@@ -77,37 +76,49 @@ Se trabaja en la maquetación progresiva de pantallas, componentes y prototipos 
 #### Navegación Pública
 | Vista / Módulo | Wireframes | Diseño Final |
 | :--- | :---: | :---: |
-| Landing Page | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| Iniciar sesión *(Login)* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| Registrarse *(Sign Up)* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
+| Landing Page | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
+| Iniciar sesión *(Login)* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
+| Registrarse *(Sign Up)* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
 
 #### Navegación Privada
 | Vista / Módulo | Wireframes | Diseño Final |
 | :--- | :---: | :---: |
+| Inicio *(Dashboard principal)* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
 | Panorama regional | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
-| Sectores | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| Ocupaciones *(Listado principal)* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| └─ *Detalle de Ocupación* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| Habilidades | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| Género | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| **Índices & Pulsos** *(Módulo Principal / Submenú)* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| ├─ *Pulso Laboral* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| ├─ *Moctezuma* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| ├─ *Ludita* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| ├─ *Reina Roja* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| └─ *Sísifo* | ⚪ `PENDIENTE` | ⚪ `PENDIENTE` |
-| Alertas | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| **Sectores** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Índice de empleabilidad (ISE) sectorial* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
+| ├─ *Densidad profesional* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| └─ *Personas ocupadas* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| **Ocupaciones** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Índice de empleabilidad (ISE)* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
+| ├─ *Brecha generacional* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Ocupaciones en movimiento* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| └─ *Detalle de Ocupación* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
+| **Habilidades y formación** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Brecha de habilidades* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Titulados* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| └─ *Tendencia de titulados por carrera* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| **Género** *(Módulo Principal / Subvistas)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| ├─ *Personas ocupadas y salarios* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| └─ *Titulados por sexo* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| **Experimentales** *(Módulo Principal / Submenú)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Pulso Laboral* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Moctezuma* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Ludita* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Reina Roja* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| └─ *Sísifo* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
 | Metodología y fuentes | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| **Gestión / Administración** *(Módulo Principal / Submenú)* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| ├─ *Gestión de Usuarios* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
-| └─ *Gestión de Datos* | 🟢 `COMPLETADO` | ⚪ `PENDIENTE` |
+| Alertas | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| **Gestión / Administración** *(Módulo Principal / Submenú)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| ├─ *Gestión de Usuarios* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| └─ *Gestión de Datos* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
 
 #### Sistema e Identidad Visual
 | Elemento / Recursos UI | Definición Base | Diseño Final |
 | :--- | :---: | :---: |
-| Paleta de colores, Logo e Identidad definitiva | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| Componentes del UI Kit | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| Estados de interacción *(Hover, Active, Disabled, etc.)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| Paleta de colores, Logo e Identidad definitiva |  🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
+| Componentes del UI Kit | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
+| Estados de interacción *(Hover, Active, Disabled, etc.)* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
 
 ---
 
