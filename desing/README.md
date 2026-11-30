@@ -14,7 +14,7 @@ Este espacio resume las decisiones de diseño, herramientas de trabajo, la organ
 
 * **Espacio Colaborativo Centralizado:** [Tablero de Miro](https://miro.com/app/board/uXjVHl5OIvM=/?share_link_id=915102261259)
 * **Archivo de Diseño UI:** [Figma Colaborativo](https://www.figma.com/design/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=3578-4937&t=0ZwKKf3gVneXRBs5-1) | [Prototipo Navegable (wireframes)](https://www.figma.com/proto/W3S2E5N9MKzAYEp90N9QhP/Gisella-Franco-s-team-library?node-id=4010-7023&t=psCfvxM5nw6OYEpQ-1&scaling=min-zoom&content-scaling=fixed&page-id=3578%3A4937&starting-point-node-id=4010%3A7023&show-proto-sidebar=1)
-* **Entregables UI Finales (Repositorio):** [Ver galería de vistas finales](./final-ui/) *(Archivo histórico de borradores en [wireframes-archive](./wireframes-archive/))*
+* **Entregables Visuales (Repositorio):** [Ver Diseños Finales UI](./final-ui/) | [Ver Wireframes v5](./wireframes-archive/) | [Ver Recursos Gráficos](./recursos-graficos/)
 * **Repositorio de Activos Exportados:** [Carpeta Google Drive - Diseño UX/UI](https://drive.google.com/drive/folders/1wFV2P4Krug6KoGZszjzpO06Nq6ueMoUx?usp=sharing)  
   *(Organizado en carpetas: Diagramas de flujo, Recursos gráficos, Sitemaps, Wireframes, Diseños finales UI)*
 * **Entregables UI Finales (Repositorio):** [Ver pantallas finales en GitHub](./final-ui/)
