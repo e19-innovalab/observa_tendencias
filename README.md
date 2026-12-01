@@ -1,3 +1,5 @@
+![Portada Predix](desing/recursos-graficos/portada-predix.jpg)
+
 # Predix · Observatorio Predictivo Laboral y Educativo
 
 **Alcance Regional:** Argentina, Chile y Uruguay (Cono Sur)  
