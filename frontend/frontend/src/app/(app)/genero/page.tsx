@@ -17,8 +17,8 @@ type SearchParams = {
 };
 
 const TABS = [
-  { id: 'titulados', label: 'Titulados por sexo' },
   { id: 'ocupados', label: 'Personas ocupadas y salarios' },
+  { id: 'titulados', label: 'Titulados por sexo' },
 ];
 
 async function Datos({
@@ -40,7 +40,7 @@ export default async function GeneroPage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const tab: GenderTab = sp.tab === 'ocupados' ? 'ocupados' : 'titulados';
+  const tab: GenderTab = sp.tab === 'titulados' ? 'titulados' : 'ocupados';
 
   return (
     <>

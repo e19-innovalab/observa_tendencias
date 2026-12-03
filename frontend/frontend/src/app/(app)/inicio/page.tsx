@@ -74,15 +74,33 @@ function buildRegionalKpis(summaries: DashboardSummary[]): Kpi[] {
   });
 }
 
-function buildFeed(alertsPage: Awaited<ReturnType<typeof getAlerts>> | null): TrendFeedItem[] {
+function buildFeed(
+  alertsPage: Awaited<ReturnType<typeof getAlerts>> | null,
+  names: Record<string, string>,
+): TrendFeedItem[] {
   if (!alertsPage) return [];
-  return alertsPage.items.slice(0, 4).map((alert) => ({
-    id: String(alert.alert_id),
-    title: alert.message,
-    detail: [alert.alert_type_label, alert.source?.name].filter(Boolean).join(' · '),
-    date: formatDate(alert.detected_at) ?? '',
-    country: alert.country_iso3 ?? 'Regional',
-  }));
+  return alertsPage.items
+    .filter((alert) => alert.occupation || alert.indicator)
+    .slice(0, 3)
+    .map((alert) => {
+      const country = alert.country_iso3;
+      const query = country ? `?country=${country}` : '';
+      return {
+        id: String(alert.alert_id),
+        title: alert.occupation?.name ?? alert.indicator?.name ?? '',
+        detail: alert.message,
+        date: formatDate(alert.detected_at) ?? '',
+        country: country ? (names[country] ?? country) : 'Regional',
+        severity: alert.severity,
+        severityLabel: alert.severity_label,
+        type: alert.alert_type_label,
+        isNew: !alert.is_read,
+        href: alert.occupation
+          ? `/ocupaciones/${alert.occupation.code}${query}`
+          : `/panorama?indicator=${alert.indicator!.code}${country ? `&country=${country}` : ''}`,
+        linkLabel: alert.occupation ? 'Ver ocupación' : 'Ver indicador',
+      };
+    });
 }
 
 export default async function InicioPage() {
@@ -98,10 +116,11 @@ export default async function InicioPage() {
     const countries = await getCountries();
     const [summaries, alerts] = await Promise.all([
       Promise.all(countries.map((country) => getDashboardSummary(country.iso3))),
-      getAlerts({ limit: 4 }),
+      getAlerts({ limit: 30 }),
     ]);
+    const names = Object.fromEntries(countries.map((country) => [country.iso3, country.name_es]));
     kpis = buildRegionalKpis(summaries);
-    feed = buildFeed(alerts);
+    feed = buildFeed(alerts, names);
   } catch (error) {
     errorMessage =
       error instanceof ApiError ? error.message : 'Error inesperado al cargar los datos.';
@@ -137,31 +156,34 @@ export default async function InicioPage() {
         </section>
       )}
 
-      <section className="space-y-4" aria-labelledby="accesos-rapidos">
-        <div id="accesos-rapidos">
-          <SectionHeading
-            title="Accesos rápidos"
-            description="Entrá directo a la sección que necesitás analizar."
-          />
-        </div>
-        <QuickAccessGrid items={QUICK_ACCESS} />
-      </section>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <section className="space-y-4" aria-labelledby="accesos-rapidos">
+          <div id="accesos-rapidos">
+            <SectionHeading
+              title="Accesos rápidos"
+              description="Entrá directo a la sección que necesitás analizar."
+            />
+          </div>
+          <QuickAccessGrid items={QUICK_ACCESS} />
+        </section>
 
-      <section className="space-y-4" aria-labelledby="ultimas-tendencias">
-        <div id="ultimas-tendencias">
-          <SectionHeading
-            title="Últimas tendencias"
-            action={{ label: 'Ver todas', href: '/tendencias' }}
-          />
-        </div>
-        {feed.length > 0 ? (
-          <TrendsFeed items={feed} />
-        ) : (
-          <p className="rounded-xl border border-card-border bg-rail px-4 py-6 text-center text-sm text-muted-text">
-            No hay novedades recientes para mostrar.
-          </p>
-        )}
-      </section>
+        <section className="space-y-4" aria-labelledby="ultimas-tendencias">
+          <div id="ultimas-tendencias">
+            <SectionHeading
+              title="Últimas tendencias"
+              description="Entrá directo a la sección que necesitás analizar."
+              action={{ label: 'Ver todas', href: '/tendencias' }}
+            />
+          </div>
+          {feed.length > 0 ? (
+            <TrendsFeed items={feed} />
+          ) : (
+            <p className="rounded-xl border border-card-border bg-rail px-4 py-6 text-center text-sm text-muted-text">
+              No hay novedades recientes para mostrar.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

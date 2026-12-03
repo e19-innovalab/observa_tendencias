@@ -262,7 +262,7 @@ export function PixiDock({ status }: { status: AssistantStatus }) {
       {!open && !hidden && (
         <div
           style={pos ? { left: pos.left, top: pos.top } : undefined}
-          className={cn('group fixed z-50 size-16 touch-none', pos ? '' : 'invisible')}
+          className={cn('group fixed z-50 hidden size-16 touch-none sm:block', pos ? '' : 'invisible')}
         >
           <button
             type="button"
@@ -311,6 +311,18 @@ export function PixiDock({ status }: { status: AssistantStatus }) {
             <X className="size-3.5" aria-hidden />
           </button>
         </div>
+      )}
+
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`Abrir ${NAME}`}
+          title={HOVER_LABEL}
+          className="fixed right-5 bottom-[4.5rem] z-50 size-11 overflow-hidden rounded-full bg-brand shadow-md ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:hidden"
+        >
+          <Image src={fairyBotIcon} alt="" fill sizes="44px" unoptimized className="pointer-events-none object-cover" />
+        </button>
       )}
 
       <aside

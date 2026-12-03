@@ -21,14 +21,20 @@ export const QUICK_ACCESS: QuickAccess[] = [
     icon: 'briefcase',
   },
   {
-    title: 'Habilidades',
+    title: 'Habilidades y formación',
     description: 'Explorá brechas de habilidades',
     href: '/habilidades',
     icon: 'graduation',
   },
   {
+    title: 'Género',
+    description: 'Analizá brechas de formación y de empleo de género',
+    href: '/genero',
+    icon: 'user',
+  },
+  {
     title: 'Pulso laboral',
-    description: 'Ofertas y demanda del mercado',
+    description: 'Ofertas y demanda del mercado en tiempo real',
     href: '/pulso',
     icon: 'pulse',
   },
@@ -39,11 +45,10 @@ export const QUICK_ACCESS: QuickAccess[] = [
     icon: 'sparkles',
   },
   {
-    title: 'Tendencias',
-    description: 'Seguí la evolución de los indicadores',
-    href: '/tendencias',
-    icon: 'trend',
-    featured: true,
+    title: 'Metodología y fuentes',
+    description: 'Consultá fuentes oficiales y criterios de cálculo',
+    href: '/metodologia',
+    icon: 'book',
   },
 ];
 

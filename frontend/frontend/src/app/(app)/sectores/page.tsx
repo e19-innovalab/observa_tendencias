@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Activity,
-  BrainCircuit,
   MonitorPlay,
   Plane,
   Zap,
@@ -11,9 +10,8 @@ import {
 } from 'lucide-react';
 import { CountryFilter } from '@/components/data/CountryFilter';
 import { PageSkeleton } from '@/components/data/PageSkeleton';
-import { SectorKpisView } from '@/components/data/SectorKpisView';
+import { HeadGear, SectorKpisView } from '@/components/data/SectorKpisView';
 import {
-  ChartHeader,
   ChartLayout,
   ErrorNote,
   Eyebrow,
@@ -24,7 +22,9 @@ import {
   buttonCls,
 } from '@/components/data/ui';
 import { UrlSeg } from '@/components/data/UrlSeg';
+import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
 import { HowCalculated } from '@/components/methodology/HowCalculated';
+import { IseWeightsCard } from '@/components/methodology/IseWeightsCard';
 import { SectionTabs } from '@/components/ui/navigation/SectionTabs';
 import { ApiError } from '@/lib/api/client';
 import { getSectorSummaries } from '@/lib/api/employability';
@@ -57,7 +57,7 @@ const SECTOR_STYLE: Record<string, { icon: LucideIcon; className: string }> = {
   energy: { icon: Zap, className: 'bg-sector-energy-soft text-sector-energy' },
   health: { icon: Activity, className: 'bg-sector-health-soft text-sector-health' },
   knowledge_economy: {
-    icon: BrainCircuit,
+    icon: HeadGear,
     className: 'bg-sector-knowledge-soft text-sector-knowledge',
   },
   tourism: { icon: Plane, className: 'bg-sector-tourism-soft text-sector-tourism' },
@@ -179,29 +179,23 @@ async function SectoresContent({ searchParams }: { searchParams: Promise<SearchP
       <div className="space-y-4">
         {tabs}
 
-        <ChartHeader
-          eyebrow={`Índice de empleabilidad (ISE) · ${data.year ?? ''} · ${scope}`}
-          title="¿Qué sector ofrece mejor empleabilidad?"
-          subtitle={`Promedio del ISE (0 a 100) de las ocupaciones de cada sector. La marca gris es ${data.year ? data.year - 1 : 'el año anterior'}.`}
-          controls={
-            <>
+        <FilterPanel>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <FilterLabel>Países</FilterLabel>
               <CountryFilter
                 countries={countries}
                 value={sp.country && sp.country !== 'all' ? sp.country : ''}
-                compact
               />
-              {yearOptions.length > 1 && (
-                <UrlSeg
-                  name="year"
-                  label="Año"
-                  value={yearValue}
-                  options={yearOptions}
-                  reset={[]}
-                />
-              )}
-            </>
-          }
-        />
+            </div>
+            {yearOptions.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2.5">
+                <FilterLabel>Año</FilterLabel>
+                <UrlSeg name="year" label="Año" value={yearValue} options={yearOptions} reset={[]} />
+              </div>
+            )}
+          </div>
+        </FilterPanel>
 
         <ChartLayout
           stickyRail
@@ -212,16 +206,19 @@ async function SectoresContent({ searchParams }: { searchParams: Promise<SearchP
               </p>
             ) : (
               <>
-                <div className="grid grid-cols-[1fr_auto] gap-4 px-3 pb-2 text-[11px] text-label sm:grid-cols-[minmax(6.5rem,200px)_minmax(4rem,1fr)_5.5rem]">
+                <div className="mb-4 border-b border-card-border pb-4">
+                  <h2 className="text-[18px] leading-tight font-semibold text-heading">
+                    ¿Qué sector ofrece mejor empleabilidad?
+                  </h2>
+                  <p className="mt-1.5 text-[12.5px] text-muted-text">
+                    Promedio del ISE (0 a 100) de las ocupaciones de cada sector · {scope}
+                    {data.year ? ` · ${data.year}` : ''}
+                  </p>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-4 px-3 pb-2 text-[10.5px] font-bold tracking-[0.08em] text-label uppercase sm:grid-cols-[minmax(6.5rem,200px)_minmax(4rem,1fr)_5.5rem]">
                   <span>Sector</span>
-                  <span className="hidden justify-between sm:flex">
-                    <span>0</span>
-                    <span>25</span>
-                    <span>50</span>
-                    <span>75</span>
-                    <span>100</span>
-                  </span>
-                  <span className="text-right">ISE · cambio</span>
+                  <span className="hidden sm:block" />
+                  <span className="text-right">ISE · Cambio</span>
                 </div>
                 <ul className="flex flex-col gap-1">
                   {items.map((item) => {
@@ -285,8 +282,8 @@ async function SectoresContent({ searchParams }: { searchParams: Promise<SearchP
                             {item.change !== null && (
                               <span
                                 className={cn(
-                                  'ml-1.5 text-xs font-semibold',
-                                  item.change >= 0 ? 'text-success' : 'text-danger',
+                                  'ml-2 rounded-full px-2 py-0.5 text-xs font-semibold',
+                                  item.change >= 0 ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
                                 )}
                               >
                                 {signedPoints(item.change)}
@@ -298,6 +295,15 @@ async function SectoresContent({ searchParams }: { searchParams: Promise<SearchP
                     );
                   })}
                 </ul>
+                <div className="hidden grid-cols-[minmax(6.5rem,200px)_minmax(4rem,1fr)_5.5rem] gap-4 px-3 pt-2 sm:grid">
+                  <span />
+                  <span className="flex justify-between text-[11px] text-label">
+                    {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((tick) => (
+                      <span key={tick}>{tick}</span>
+                    ))}
+                  </span>
+                  <span />
+                </div>
                 {average !== null && (
                   <p className="mx-3 mt-3 text-[11px] text-muted-text">
                     Línea vertical oscura: promedio de todas las ocupaciones (
@@ -367,6 +373,8 @@ async function SectoresContent({ searchParams }: { searchParams: Promise<SearchP
             )
           }
         />
+
+        <IseWeightsCard />
 
         <HowCalculated types={['employability_index']} title="¿Cómo se calcula el ISE?" />
       </div>

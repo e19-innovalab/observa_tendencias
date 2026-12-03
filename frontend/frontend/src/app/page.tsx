@@ -1,15 +1,14 @@
 import {
   ArrowRight,
-  BarChart3,
-  Database,
-  GitCompareArrows,
-  LineChart,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Users,
+  ArrowRightLeft,
+  BadgeCheck,
+  Check,
+  Compass,
+  LayoutGrid,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Logo } from '@/components/brand/Logo';
@@ -17,13 +16,13 @@ import { DEFAULT_SECTOR_STYLE, SECTOR_STYLE } from '@/components/sectors/sectorI
 import { getCountries, getDashboardSummary, getSectors } from '@/lib/api/panorama';
 import { getOccupations } from '@/lib/api/skills';
 import { getSources } from '@/lib/api/sources';
-import { formatDate, formatValue } from '@/lib/utils/format';
+import { cn } from '@/lib/utils';
+import { formatChange, formatDate, formatValue } from '@/lib/utils/format';
 
 export const metadata: Metadata = { title: 'Observa Tendencias · Observatorio del mercado laboral del Cono Sur' };
 
-const ENTER = '/inicio'; // sin sesión, el proxy manda al login y vuelve acá
+const ENTER = '/inicio';
 
-/** Qué fuente cubre qué país (texto de la landing; el resto se considera regional). */
 const SOURCE_SCOPE: Record<string, string> = {
   datos_argentina: 'ARG',
   sipa_argentina: 'ARG',
@@ -35,11 +34,18 @@ const SOURCE_SCOPE: Record<string, string> = {
   mec_uruguay: 'URY',
 };
 
+const TAGS: Record<string, string> = {
+  REG: 'bg-info-soft text-brand',
+  ARG: 'bg-country-arg/10 text-country-arg',
+  CHL: 'bg-country-chl/10 text-country-chl',
+  URY: 'bg-country-ury/10 text-country-ury',
+};
+
 const FEATURES = [
-  { title: 'Ocupaciones', text: 'Las 436 ocupaciones de la CIUO-08 con su índice de empleabilidad, demanda, salario y exposición a la IA generativa.', verb: 'Explorá', icon: Search, href: '/ocupaciones' },
-  { title: 'Tendencias y proyecciones', text: 'Hacia dónde se mueve cada indicador y una proyección orientativa de los próximos períodos, con su intervalo.', verb: 'Analizá', icon: LineChart, href: '/panorama' },
-  { title: 'Brechas de habilidades', text: 'Qué habilidades se demandan más rápido de lo que se forman, a partir del empleo y de los titulados de cada país.', verb: 'Compará', icon: GitCompareArrows, href: '/habilidades' },
-  { title: 'Alertas', text: 'Cambios fuera de lo habitual, cambios de tendencia y fuentes que dejaron de actualizarse, detectados en cada actualización.', verb: 'Detectá', icon: Sparkles, href: '/alertas' },
+  { title: 'Panorama y Proyecciones', text: 'Compará la evolución de indicadores socioeconómicos, laborales y educativos en Argentina, Chile y Uruguay a través de series históricas observadas y proyecciones orientativas.', verb: 'Explorá', icon: Compass, href: '/panorama-regional' },
+  { title: 'Sectores, Ocupaciones y Brechas', text: 'Explorá la dinámica de más de 436 ocupaciones mediante su nivel de empleabilidad (ISE) y salarios reales. Detectá brechas de género y la distancia entre los perfiles formados y el empleo disponible.', verb: 'Analizá', icon: SlidersHorizontal, href: '/ocupaciones' },
+  { title: 'Pulso Laboral e Indicadores Propios', text: 'Medí la demanda real del mercado hoy mismo con ofertas activas por sector y provincia, y anticipá cambios acelerados con nuestros índices propios: Moctezuma, Ludita, Reina Roja y Sísifo.', verb: 'Anticipá', icon: LayoutGrid, href: '/pulso' },
+  { title: 'Pixi y Alertas Inteligentes', text: 'Consultá a Pixi en tus propias palabras para obtener respuestas respaldadas con fuentes oficiales, y recibí alertas automáticas cuando una tendencia cambia de rumbo.', verb: 'Consultá', icon: ArrowRightLeft, href: '/alertas' },
 ];
 
 const STEPS = [
@@ -48,29 +54,54 @@ const STEPS = [
   { title: 'Resultados', text: 'Cada valor muestra su fuente, su fecha de actualización y la metodología con la que se calculó. Si una fuente cambia un dato, el anterior queda en el historial.' },
 ];
 
+const SECTOR_TEXT: Record<string, string> = {
+  knowledge_economy: 'Software, consultoría, biotecnología y servicios profesionales de exportación.',
+  energy: 'Transición energética, renovables, litio, petróleo y generación eléctrica.',
+  health: 'Atención hospitalaria, servicios sanitarios, telemedicina e industria farmacéutica.',
+  technology: 'Infraestructura digital, centros de datos, cloud y ciberseguridad.',
+  tourism: 'Hotelería, gastronomía, conectividad aérea y servicios culturales.',
+};
+
+const box = 'mx-auto w-full max-w-6xl px-6';
+const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.12em] text-brand';
+const title = 'mt-2 text-3xl font-bold tracking-tight text-heading';
+const card = 'rounded-xl border border-card-border bg-canvas';
+
+function Heading({ tag, text, sub }: { tag: string; text: string; sub?: string }) {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <p className={eyebrow}>{tag}</p>
+      <h2 className={title}>{text}</h2>
+      {sub && <p className="mt-3 text-body">{sub}</p>}
+    </div>
+  );
+}
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-          <Logo />
-          <nav aria-label="Secciones" className="hidden gap-6 text-sm text-body md:flex">
-            <a href="#que-encontras" className="hover:text-heading">Qué podés encontrar</a>
-            <a href="#como-funciona" className="hover:text-heading">Cómo funciona</a>
-            <a href="#fuentes" className="hover:text-heading">Fuentes</a>
-            <a href="#alcance" className="hover:text-heading">Alcance</a>
-          </nav>
-          <Link href={ENTER} className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover">Ingresar</Link>
+        <div className={cn(box, 'flex items-center justify-between gap-6 py-3')}>
+          <div className="flex items-center gap-8">
+            <Logo />
+            <nav aria-label="Secciones" className="hidden gap-6 text-sm text-body md:flex">
+              <a href="#que-encontras" className="hover:text-heading">Qué podés encontrar</a>
+              <a href="#como-funciona" className="hover:text-heading">Cómo funciona</a>
+              <a href="#fuentes" className="hover:text-heading">Fuentes</a>
+              <a href="#alcance" className="hover:text-heading">Alcance</a>
+            </nav>
+          </div>
+          <Link href={ENTER} className="rounded-md bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-hover">Ingresar</Link>
         </div>
       </header>
 
       <main>
         <section className="bg-surface">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-2">
+          <div className={cn(box, 'grid items-center gap-10 py-20 lg:grid-cols-[1.1fr_1fr]')}>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand">Observatorio de tendencias laborales y educativas</p>
-              <h1 className="mt-3 text-4xl font-bold tracking-tight text-heading md:text-5xl">Explorá, analizá y tomá decisiones</h1>
-              <p className="mt-5 max-w-xl text-lg text-body">
+              <p className={eyebrow}>Observatorio predictivo de tendencias</p>
+              <h1 className="mt-3 max-w-md text-4xl font-bold tracking-tight text-heading md:text-5xl">Explorá, analizá y tomá decisiones</h1>
+              <p className="mt-5 max-w-lg text-body">
                 Información socioeconómica, laboral y educativa de Argentina, Chile y Uruguay en un solo lugar, para detectar tendencias, comprender brechas y anticipar cambios.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -79,39 +110,51 @@ export default function LandingPage() {
                 </Link>
                 <a href="#como-funciona" className="rounded-md border border-line bg-white px-5 py-3 text-sm font-semibold text-heading hover:border-brand">Cómo funciona</a>
               </div>
-              <div className="mt-8 flex items-center gap-3 text-sm text-muted-text">
+              <div className="mt-8 flex items-center gap-3 text-xs text-muted-text">
                 <span className="flex gap-1.5">
-                  {['ARG', 'CHL', 'URY'].map((c) => <span key={c} className="rounded border border-line bg-white px-1.5 py-0.5 text-xs font-semibold text-heading">{c}</span>)}
+                  {['ARG', 'CHL', 'URY'].map((c) => <span key={c} className={cn('rounded px-1.5 py-0.5 font-semibold', TAGS[c])}>{c}</span>)}
                 </span>
                 3 países con datos comparables
               </div>
             </div>
-            <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-surface-2" />}>
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-surface-2" />}>
               <LiveSnapshot />
             </Suspense>
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-2">
-          <h2 className="text-3xl font-bold tracking-tight text-heading">
-            El mercado laboral cambia. <span className="text-brand">La información también debería anticipar ese cambio.</span>
-          </h2>
-          <p className="text-lg text-body">
-            Los datos sobre empleo, salarios, formación y habilidades están dispersos entre organismos, formatos y clasificaciones distintas. El observatorio los reúne, los hace comparables entre países y explica cómo se calculó cada número.
-          </p>
+        <section className={cn(box, 'grid items-center gap-10 py-20 lg:grid-cols-[1fr_1.4fr]')}>
+          <div>
+            <p className={eyebrow}>El problema y nuestra solución</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-heading">
+              El mercado laboral cambia. <span className="text-brand">La información también debería anticipar ese cambio.</span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-body">
+              Los datos sobre empleo, salarios, formación y habilidades están dispersos entre organismos, formatos y clasificaciones distintas. El observatorio los reúne, los hace comparables entre países y explica cómo se calculó cada número.
+            </p>
+          </div>
+          <Image
+            src="/landing-solucion.png"
+            alt="Planillas, bases, APIs y más de 15 fuentes oficiales se reúnen en Predix"
+            width={1500}
+            height={727}
+            className="h-auto w-full"
+          />
         </section>
 
-        <section id="que-encontras" className="scroll-mt-16 bg-surface py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <p className="text-center text-xs font-semibold uppercase tracking-widest text-brand">Qué podés encontrar</p>
-            <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-heading">Una mirada integrada para tomar mejores decisiones</h2>
+        <section id="que-encontras" className="scroll-mt-16 bg-info-soft/50 py-20">
+          <div className={box}>
+            <Heading tag="Qué podés encontrar" text="Una mirada integrada para tomar mejores decisiones" />
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES.map(({ title, text, verb, icon: Icon, href }) => (
-                <Link key={title} href={href} className="group flex flex-col rounded-lg border border-line bg-white p-5 hover:border-brand">
-                  <h3 className="font-semibold text-heading">{title}</h3>
-                  <p className="mt-2 flex-1 text-sm text-body">{text}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand">
-                    <Icon className="size-4" aria-hidden /> {verb}
+              {FEATURES.map(({ title: name, text, verb, icon: Icon, href }) => (
+                <Link key={name} href={href} className={cn(card, 'group flex flex-col p-5 hover:border-brand')}>
+                  <h3 className="font-semibold text-heading">{name}</h3>
+                  <p className="mt-3 flex-1 text-[13px] leading-relaxed text-body">{text}</p>
+                  <span className="mt-5 inline-flex items-center justify-center gap-2 text-sm font-semibold text-brand">
+                    <span className="flex size-7 items-center justify-center rounded-full bg-info-soft">
+                      <Icon className="size-3.5" aria-hidden />
+                    </span>
+                    {verb}
                   </span>
                 </Link>
               ))}
@@ -119,43 +162,63 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="como-funciona" className="mx-auto max-w-7xl scroll-mt-16 px-6 py-20">
-          <p className="text-center text-xs font-semibold uppercase tracking-widest text-brand">Cómo funciona</p>
-          <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-heading">De datos dispersos a información útil</h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+        <section id="como-funciona" className={cn(box, 'scroll-mt-16 py-20')}>
+          <Heading tag="Cómo funciona" text="De datos dispersos a información útil" />
+          <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title}>
-                <span className="flex size-10 items-center justify-center rounded-md bg-brand text-sm font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="mt-4 font-semibold text-heading">{s.title}</h3>
-                <p className="mt-2 text-sm text-body">{s.text}</p>
+              <li key={s.title} className="rounded-xl border border-card-border bg-surface p-6">
+                <span className="flex size-9 items-center justify-center rounded-md bg-brand text-sm font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-5 font-semibold text-heading">{s.title}</h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-body">{s.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="fuentes" className="scroll-mt-16 bg-surface py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <p className="text-center text-xs font-semibold uppercase tracking-widest text-brand">Información con respaldo</p>
-            <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-heading">Trazabilidad y fuentes oficiales</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-body">
-              Cada dato indica su fuente y su fecha, y distingue lo observado de lo calculado y lo proyectado. Lo que no es estadística oficial (por ejemplo, avisos de empleo o series procesadas por el equipo) se señala como tal.
-            </p>
-            <Suspense fallback={<div className="mt-10 h-48 animate-pulse rounded-lg bg-surface-2" />}>
-              <SourcesByCountry />
-            </Suspense>
+        <section className="bg-surface py-20">
+          <div className={box}>
+            <Heading
+              tag="Vista previa de la plataforma"
+              text="Diseñado para la exploración analítica profunda"
+              sub="Una interfaz rápida, estructurada e intuitiva. Integra a Pixi, nuestro asistente virtual con inteligencia contextual sobre el mercado regional."
+            />
+            <Image
+              src="/landing-mockup.png"
+              alt="Vista previa del Panorama regional de Predix"
+              width={1495}
+              height={1181}
+              className="mx-auto mt-10 h-auto w-full max-w-4xl"
+            />
+            <div className="mt-8 text-center">
+              <Link href={ENTER} className="inline-flex items-center gap-2 rounded-md bg-brand px-8 py-3 text-sm font-semibold text-white hover:bg-brand-hover">
+                Ingresar al observatorio <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
         </section>
 
-        <section id="alcance" className="mx-auto max-w-7xl scroll-mt-16 px-6 py-20">
+        <section id="fuentes" className={cn(box, 'scroll-mt-16 py-20')}>
+          <Heading
+            tag="Información con respaldo"
+            text="Trazabilidad y fuentes oficiales"
+            sub="Cada dato indica su fuente y su fecha, y distingue lo observado de lo calculado y lo proyectado."
+          />
+          <Suspense fallback={<div className="mt-10 h-48 animate-pulse rounded-lg bg-surface-2" />}>
+            <SourcesByCountry />
+          </Suspense>
+        </section>
+
+        <section id="alcance" className={cn(box, 'scroll-mt-16 pb-20')}>
           <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-2" />}>
             <Coverage />
           </Suspense>
         </section>
 
-        <section className="bg-heading py-20 text-center text-white">
+        <section className="py-20 text-center text-white" style={{ backgroundImage: 'var(--gradient-hero)' }}>
           <div className="mx-auto max-w-3xl px-6">
-            <h2 className="text-3xl font-bold tracking-tight">Comprendé el mercado laboral desde los datos</h2>
-            <p className="mt-4 text-white/80">Explorá tendencias, ocupaciones, habilidades y oportunidades a partir de información integrada y verificable.</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70">Acceso institucional y gobernanza</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">Comprendé el mercado laboral desde los datos</h2>
+            <p className="mt-4 text-white/80">Explorá tendencias, ocupaciones, habilidades y oportunidades a partir de información integrada, comparable y verificable de la región.</p>
             <Link href={ENTER} className="mt-8 inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-heading hover:bg-surface">
               Ingresar al observatorio <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -163,45 +226,56 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted-text">
-          <Logo />
-          <p>Observatorio de tendencias laborales y educativas · Argentina, Chile y Uruguay · InnovaLab</p>
-          <Link href="/metodologia/fuentes" className="text-link hover:underline">Metodología y fuentes</Link>
+      <footer className="bg-heading">
+        <div className={cn(box, 'flex flex-wrap items-center justify-between gap-4 py-6 text-xs text-white/70')}>
+          <div className="flex flex-wrap items-center gap-5">
+            <Image src="/predix-horizontal-blanco.svg" alt="Predix" width={112} height={32} className="h-8 w-auto" />
+            <p>Observatorio Predictivo de Tendencias Laborales y Educativas · Argentina, Chile y Uruguay · Innova Lab</p>
+          </div>
+          <Link href="/metodologia/fuentes" className="font-semibold text-white hover:underline">Metodología y fuentes</Link>
         </div>
       </footer>
     </div>
   );
 }
 
-/** Último dato real de un indicador por país (la "demo" del diseño, con datos vivos). */
 async function LiveSnapshot() {
   const countries = await getCountries().catch(() => []);
   const summaries = await Promise.all(countries.map((c) => getDashboardSummary(c.iso3).catch(() => null)));
   const card = (iso3: string) => summaries.find((s) => s?.country_iso3 === iso3)?.highlights[0];
   const first = summaries.find((s) => s?.highlights[0])?.highlights[0];
   if (!first) return null;
+  const rows = countries
+    .map((c) => ({ c, h: card(c.iso3) }))
+    .sort((a, b) => (b.h?.current?.value ?? -Infinity) - (a.h?.current?.value ?? -Infinity));
   return (
-    <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
-      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-text"><BarChart3 className="size-4" aria-hidden /> Último dato · {first.indicator.name}</p>
-      <ul className="mt-5 space-y-4">
-        {countries.map((c) => {
-          const h = card(c.iso3);
+    <div className="rounded-2xl border border-card-border bg-white p-6 shadow-[var(--shadow-card)]">
+      <p className="text-xs font-bold uppercase tracking-wide text-heading">Último dato: {first.indicator.name}</p>
+      <p className="mt-1 text-[11px] text-muted-text">
+        {first.indicator.sources.map((s) => s.name).join(', ')}
+        {first.current?.source_updated_at ? ` · Actualizado: ${formatDate(first.current.source_updated_at)}` : ''}
+      </p>
+      <ul className="mt-5 divide-y divide-card-border">
+        {rows.map(({ c, h }) => {
+          const change = h?.change ?? null;
+          const bad = change !== null && change !== 0 && (change > 0) !== (h?.indicator.higher_is_better ?? true);
           return (
-            <li key={c.iso3} className="flex items-baseline justify-between gap-4 border-b border-line/60 pb-3 last:border-0">
-              <span className="font-medium text-heading">{c.name_es}</span>
-              <span className="text-right">
-                <span className="text-2xl font-semibold text-heading">{h?.current ? formatValue(h.current.value, h.current.unit) : '—'}</span>
-                <span className="ml-2 text-xs text-muted-text">{h?.current?.period}</span>
+            <li key={c.iso3} className="flex items-center justify-between gap-4 py-3.5">
+              <span className="text-sm font-semibold text-heading">
+                {c.name_es} <span className="ml-1 text-[11px] font-normal text-muted-text">{h?.current?.period?.slice(0, 4)}</span>
+              </span>
+              <span className="flex items-center gap-3">
+                <span className="text-xl font-bold text-heading">{h?.current ? formatValue(h.current.value, h.current.unit) : '—'}</span>
+                {change !== null && (
+                  <span className={cn('rounded border px-1.5 text-[11px] font-semibold', bad ? 'border-alert-critical-border bg-alert-critical-bg text-alert-critical-text' : 'border-alert-positive-border bg-alert-positive-bg text-alert-positive-text')}>
+                    {formatChange(change, h!.change_kind, h!.indicator.unit)}
+                  </span>
+                )}
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 text-xs text-muted-text">
-        Fuente: {first.indicator.sources.map((s) => s.name).join(', ')}
-        {first.current?.source_updated_at ? ` · actualizado el ${formatDate(first.current.source_updated_at)}` : ''}
-      </p>
     </div>
   );
 }
@@ -210,23 +284,40 @@ async function SourcesByCountry() {
   const [sources, countries] = await Promise.all([getSources(), getCountries()]);
   const withData = sources.filter((s) => s.last_success_at);
   const groups = [
-    { key: 'REG', label: 'Regionales e internacionales' },
-    ...countries.map((c) => ({ key: c.iso3, label: c.name_es })),
-  ];
+    { key: 'REG', tag: 'Global', label: 'Regionales e internacionales' },
+    ...countries.map((c) => ({ key: c.iso3, tag: c.iso3, label: c.name_es })),
+  ].map((g) => ({ ...g, list: withData.filter((s) => (SOURCE_SCOPE[s.code] ?? 'REG') === g.key) }));
+  const [regional, ...local] = groups;
+
+  const block = (g: (typeof groups)[number]) => (
+    <div key={g.key} className="rounded-xl border border-card-border bg-surface p-5">
+      <h3 className="flex items-center gap-2 font-semibold text-heading">
+        <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-bold uppercase', TAGS[g.key])}>{g.tag}</span>
+        {g.label}
+        {g.key === 'REG' && <BadgeCheck className="size-4 text-brand" aria-hidden />}
+        <span className="ml-auto text-[11px] font-normal text-muted-text">{g.list.length} {g.list.length === 1 ? 'fuente' : 'fuentes'}</span>
+      </h3>
+      <ul className="mt-4 space-y-2 text-[12.5px] text-body">
+        {g.list.map((s) => {
+          const [name, ...rest] = s.name.split(' · ');
+          return (
+            <li key={s.code} className="flex gap-2 rounded-lg bg-white px-3 py-2">
+              <Check className="mt-0.5 size-3.5 shrink-0 text-alert-positive-icon" aria-hidden />
+              <span>
+                {rest.length ? <><strong className="font-semibold text-heading">{name}</strong> · {rest.join(' · ')}</> : name}
+              </span>
+            </li>
+          );
+        })}
+        {g.list.length === 0 && <li className="text-muted-text">Sin fuentes con datos todavía.</li>}
+      </ul>
+    </div>
+  );
+
   return (
-    <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-      {groups.map((g) => {
-        const list = withData.filter((s) => (SOURCE_SCOPE[s.code] ?? 'REG') === g.key);
-        return (
-          <div key={g.key} className="rounded-lg border border-line bg-white p-5">
-            <h3 className="flex items-center gap-2 font-semibold text-heading"><ShieldCheck className="size-4 text-brand" aria-hidden /> {g.label}</h3>
-            <ul className="mt-3 space-y-2 text-sm text-body">
-              {list.map((s) => <li key={s.code}>{s.name}</li>)}
-              {list.length === 0 && <li className="text-muted-text">Sin fuentes con datos todavía.</li>}
-            </ul>
-          </div>
-        );
-      })}
+    <div className="mt-10 grid items-start gap-5 lg:grid-cols-2">
+      {block(regional)}
+      <div className="flex flex-col gap-5">{local.map(block)}</div>
     </div>
   );
 }
@@ -235,34 +326,36 @@ async function Coverage() {
   const [countries, sectors, occupations, sources] = await Promise.all([getCountries(), getSectors(), getOccupations(), getSources()]);
   const featured = occupations.filter((o) => o.is_featured).length;
   const stats = [
-    { value: countries.length, label: 'Países', text: countries.map((c) => c.name_es).join(', '), icon: Users },
-    { value: sectors.length, label: 'Sectores estratégicos', text: sectors.map((s) => s.name).join(', '), icon: BarChart3 },
-    { value: occupations.length, label: 'Ocupaciones CIUO-08', text: `Todos los grupos primarios de la clasificación, ${featured} de ellas destacadas.`, icon: Search },
-    { value: sources.filter((s) => s.last_success_at).length, label: 'Fuentes con datos', text: 'Organismos oficiales e internacionales, con fecha de cada descarga.', icon: Database },
+    { value: countries.length, label: 'Países integrados', text: countries.map((c) => c.name_es).join(', ') },
+    { value: sectors.length, label: 'Sectores estratégicos', text: sectors.map((s) => s.name).join(', ') },
+    { value: occupations.length, label: 'Ocupaciones CIUO-08', text: `Todos los grupos primarios de la clasificación, ${featured} de ellas destacadas.` },
+    { value: sources.filter((s) => s.last_success_at).length, label: 'Fuentes con datos', text: 'Organismos oficiales e internacionales, con fecha de cada descarga.' },
   ];
   return (
     <>
-      <h2 className="text-3xl font-bold tracking-tight text-heading">{sectors.length} sectores estratégicos y {occupations.length} ocupaciones</h2>
-      <p className="mt-2 max-w-2xl text-body">Los sectores se definen por actividad económica (CIIU) y las ocupaciones siguen la clasificación internacional CIUO-08, para que los tres países se puedan comparar.</p>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ value, label, text, icon: Icon }) => (
-          <div key={label} className="rounded-lg border border-line p-5">
-            <Icon className="size-5 text-brand" aria-hidden />
-            <p className="mt-3 text-3xl font-bold text-heading">{value}</p>
-            <p className="font-semibold text-heading">{label}</p>
-            <p className="mt-1 text-sm text-muted-text">{text}</p>
+      <Heading
+        tag="Cobertura del observatorio"
+        text="Alcance analítico regional"
+        sub="Los sectores se definen por actividad económica (CIIU) y las ocupaciones siguen la clasificación internacional CIUO-08, para que los tres países se puedan comparar."
+      />
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map(({ value, label, text }) => (
+          <div key={label} className={cn(card, 'p-5')}>
+            <p className="text-3xl font-bold text-brand">{value}</p>
+            <p className="mt-1 font-semibold text-heading">{label}</p>
+            <p className="mt-1 text-[12.5px] text-muted-text">{text}</p>
           </div>
         ))}
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         {sectors.map((s) => {
           const style = SECTOR_STYLE[s.sector_code] ?? DEFAULT_SECTOR_STYLE;
           const Icon = style.icon;
           return (
-            <li key={s.sector_code} className="rounded-lg border border-line p-4">
+            <li key={s.sector_code} className={cn(card, 'p-4')}>
               <span className="flex size-9 items-center justify-center rounded-md" style={{ background: style.soft, color: style.color }}><Icon className="size-5" aria-hidden /></span>
               <p className="mt-3 font-semibold text-heading">{s.name}</p>
-              <p className="mt-1 text-xs text-muted-text">CIIU {s.isic_codes.join(', ')}</p>
+              <p className="mt-1 text-[12px] text-muted-text">{SECTOR_TEXT[s.sector_code] ?? `CIIU ${s.isic_codes.join(', ')}`}</p>
             </li>
           );
         })}

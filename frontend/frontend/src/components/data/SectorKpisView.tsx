@@ -1,4 +1,22 @@
-import { Info } from 'lucide-react';
+import Link from 'next/link';
+import {
+  Activity,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Info,
+  MonitorPlay,
+  Plane,
+  RefreshCw,
+  Zap,
+  createLucideIcon,
+  type LucideIcon,
+} from 'lucide-react';
+import { CountryFilter } from '@/components/data/CountryFilter';
+import { UrlSelect } from '@/components/data/UrlSelect';
+import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
+import { cn } from '@/lib/utils';
 import { ProjectionChart, type ProjectionRow } from '@/components/ui/charts/ProjectionChart';
 import { TrendLineChart } from '@/components/ui/charts/TrendLineChart';
 import { COUNTRY_COLORS, FALLBACK_COLOR } from '@/components/ui/charts/chartTheme';
@@ -98,6 +116,157 @@ function Section({ title, text, children }: { title: string; text: string; child
   );
 }
 
+export const HeadGear = createLucideIcon('head-gear', [
+  ['path', { d: 'M9 21v-3.6A7 7 0 1 1 19 11l1.6 2.6a.6.6 0 0 1-.5.9H19v2.5a2 2 0 0 1-2 2h-2v2', key: 'head' }],
+  ['circle', { cx: '12.5', cy: '10', r: '1.6', key: 'hub' }],
+  ['path', { d: 'M12.5 6.9v1.5M12.5 11.6v1.5M9.4 10h1.5M14.1 10h1.5M10.3 7.8l1 1M13.7 11.2l1 1M10.3 12.2l1-1M13.7 8.8l1-1', key: 'teeth' }],
+]);
+
+const SECTOR_LOOK: Record<string, { icon: LucideIcon; className: string }> = {
+  'economía del conocimiento': { icon: HeadGear, className: 'bg-sector-knowledge-soft text-sector-knowledge' },
+  energía: { icon: Zap, className: 'bg-sector-energy-soft text-sector-energy' },
+  salud: { icon: Activity, className: 'bg-sector-health-soft text-sector-health' },
+  tecnología: { icon: MonitorPlay, className: 'bg-sector-tech-soft text-sector-tech' },
+  turismo: { icon: Plane, className: 'bg-sector-tourism-soft text-sector-tourism' },
+};
+export const sectorLook = (name: string) =>
+  SECTOR_LOOK[name.toLowerCase()] ?? { icon: Activity, className: 'bg-surface-2 text-brand' };
+
+const TAB_COPY = {
+  densidad: {
+    title: 'Densidad profesional',
+    text: 'Titulados del año por cada 1.000 personas ocupadas en el sector. Alto significa que se forma mucha gente en relación con el empleo actual. Es aproximada: en Energía compara carreras que incluyen electricidad y minería con el empleo de electricidad y gas, así que no se lee como valor absoluto.',
+    source: 'Mi Futuro (SIES Chile), Anuarios DIU y MEC; empleo de la OIT',
+  },
+  ocupados: {
+    title: 'Personas ocupadas',
+    text: 'Personas ocupadas por sector según la OIT. Un sector de Economía del conocimiento incluye Información y comunicación, que también es Tecnología, así que los sectores no se suman.',
+    source: 'OIT (ILOSTAT)',
+  },
+} as const;
+
+export function SectorChips({
+  sp,
+  sectors,
+  value,
+  param = 'sector_kpi',
+  codes,
+  reset = [],
+}: {
+  sp: Record<string, string | undefined>;
+  sectors: string[];
+  value?: string;
+  param?: string;
+  codes?: string[];
+  reset?: string[];
+}) {
+  const href = (next?: string) => {
+    const params = new URLSearchParams(
+      Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === 'string'),
+    );
+    for (const key of reset) params.delete(key);
+    if (next) params.set(param, next);
+    else params.delete(param);
+    return `?${params.toString()}`;
+  };
+  const pill =
+    'inline-flex items-center gap-2 rounded-lg border text-[12.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sectores">
+      <Link
+        href={href()}
+        scroll={false}
+        aria-pressed={!value}
+        className={cn(
+          pill,
+          'px-3.5 py-1.5',
+          !value ? 'border-brand bg-brand font-semibold text-white' : 'border-card-border bg-canvas text-body hover:border-line',
+        )}
+      >
+        Todos ({sectors.length})
+        {!value && <Check className="size-3.5" aria-hidden />}
+      </Link>
+      {sectors.map((s, i) => {
+        const code = codes?.[i] ?? s;
+        const active = value === code;
+        const { icon: Icon, className } = sectorLook(s);
+        return (
+          <Link
+            key={code}
+            href={href(code)}
+            scroll={false}
+            aria-pressed={active}
+            className={cn(
+              pill,
+              'overflow-hidden pr-3',
+              active ? 'border-brand bg-brand/8 font-semibold text-brand' : 'border-card-border bg-canvas text-body hover:border-line',
+            )}
+          >
+            <span className={cn('flex size-[30px] items-center justify-center', className)}>
+              <Icon className="size-4" aria-hidden />
+            </span>
+            {s}
+            {active && <Check className="size-3.5" aria-hidden />}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function TabTable({
+  sectors,
+  countries,
+  cell,
+}: {
+  sectors: string[];
+  countries: string[];
+  cell: (sector: string, country: string) => { text: string; year: number } | null;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[32rem] text-sm">
+        <thead className="bg-surface-2 text-[10.5px] font-bold tracking-[0.08em] text-label uppercase">
+          <tr>
+            <th scope="col" className="px-5 py-3.5 text-left">
+              Sector
+            </th>
+            {countries.map((c) => (
+              <th key={c} scope="col" className="px-5 py-3.5 text-right">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-card-border">
+          {sectors.map((s) => {
+            const total = s === TOTAL;
+            return (
+              <tr key={s} className={total ? 'bg-brand/6' : 'hover:bg-surface'}>
+                <th
+                  scope="row"
+                  className={cn('px-5 py-3 text-left text-heading', total ? 'font-semibold' : 'font-medium')}
+                >
+                  {s}
+                </th>
+                {countries.map((c) => {
+                  const v = cell(s, c);
+                  return (
+                    <td key={c} className={cn('px-5 py-3 text-right text-heading', total && 'font-semibold')}>
+                      {v ? v.text : <span className="text-muted-text">—</span>}
+                      {v && <span className="block text-[11px] font-normal text-muted-text">{v.year}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export async function SectorKpisView({
   sp,
   mode = 'all',
@@ -157,6 +326,124 @@ export async function SectorKpisView({
   const lineSeries = countries.map((c) => ({ key: c, label: c, color: COUNTRY_COLORS[c] ?? FALLBACK_COLOR }));
   const percent = (v: number) => `${one.format(v)}%`;
   const number = (v: number) => whole.format(v);
+
+  if (mode !== 'all') {
+    const copy = TAB_COPY[mode];
+    const field: NumericField = mode === 'densidad' ? 'densidad' : 'ocupados';
+    const format = mode === 'densidad' ? (v: number) => one.format(v) : number;
+    const chosen = sectors.includes(sp.sector_kpi ?? '') ? sp.sector_kpi : undefined;
+    const rows = chosen ? [chosen, TOTAL] : allSectors;
+    const cell = (s: string, c: string) => {
+      const row = kpis.items
+        .filter((i) => i.pais === c && i.sector === s && i[field] != null && (!year || i.anio <= year))
+        .at(-1);
+      return row ? { text: format(row[field] as number), year: row.anio } : null;
+    };
+    const history = lineRows(field);
+    const historySeries = lineSeries.filter((s) => history.some((row) => row[s.key] !== null));
+    const span = history.length > 0 ? `${history[0].label}–${history.at(-1)!.label}` : '';
+    const latest = years[0];
+    const resetParams = new URLSearchParams({ tab: mode });
+
+    return (
+      <>
+        <FilterPanel className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <FilterLabel className="w-20">Países</FilterLabel>
+              <CountryFilter countries={catalog} value={country ?? ''} />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <UrlSelect
+                name="anio"
+                label="Año"
+                value={year && year !== latest ? String(year) : ''}
+                options={years.map((y) => ({
+                  value: y === latest ? '' : String(y),
+                  label: y === latest ? `${y} (Último con datos completos)` : String(y),
+                }))}
+              />
+              <Link
+                href={`?${resetParams.toString()}`}
+                scroll={false}
+                aria-label="Limpiar filtros"
+                title="Limpiar filtros"
+                className="flex size-9 items-center justify-center rounded-lg border border-card-border bg-canvas text-label hover:border-line hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <RefreshCw className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <FilterLabel className="w-20">Sectores</FilterLabel>
+            <SectorChips sp={sp} sectors={sectors} value={chosen} />
+          </div>
+        </FilterPanel>
+
+        <section className="rounded-xl bg-info-soft/60 px-6 py-5 text-[12.5px] leading-relaxed text-body">
+          <p className="flex items-center gap-2 text-[14px] font-semibold text-brand">
+            <Info className="size-4.5" aria-hidden /> Alcance
+          </p>
+          <p className="mt-1.5 pl-6.5">{kpis.nota}</p>
+        </section>
+
+        <section className="overflow-hidden rounded-xl border border-card-border bg-canvas">
+          <div className="px-6 pt-6">
+            <div className="border-b border-card-border pb-4">
+              <h2 className="text-[18px] leading-tight font-semibold text-heading">{copy.title}</h2>
+              <p className="mt-1.5 max-w-2xl text-[12.5px] text-muted-text">{copy.text}</p>
+            </div>
+            <div className="mt-5">
+              <TabTable sectors={rows} countries={countries} cell={cell} />
+            </div>
+
+            {mode === 'densidad' && history.length > 0 && (
+              <details open className="group mt-5 overflow-hidden rounded-xl border border-card-border">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-[14px] text-heading hover:bg-surface [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-2">
+                    <ChevronDown className="size-4 -rotate-90 transition-transform group-open:rotate-0" aria-hidden />
+                    Ver evolución histórica ({span})
+                  </span>
+                  <span className="flex items-center gap-1 text-[12.5px] text-body">
+                    <span className="group-open:hidden">Mostrar</span>
+                    <span className="hidden group-open:inline">Ocultar</span>
+                    <ChevronUp className="size-3.5 rotate-180 group-open:rotate-0" aria-hidden />
+                  </span>
+                </summary>
+                <div className="border-t border-card-border bg-surface/60 p-5">
+                  <h3 className="text-[15px] font-semibold text-heading">
+                    {sector}: titulados por cada 1.000 ocupados
+                  </h3>
+                  <p className="mt-3 mb-2 flex flex-wrap items-center gap-4 text-[10.5px] font-bold tracking-[0.08em] text-label uppercase">
+                    País:
+                    {historySeries.map((s) => (
+                      <span key={s.key} className="flex items-center gap-1.5 tracking-normal text-heading">
+                        <span className="h-0.5 w-4 rounded" style={{ background: s.color }} aria-hidden />
+                        {s.label}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="rounded-lg bg-canvas p-3">
+                    <TrendLineChart data={history} series={historySeries} unit="number" />
+                  </div>
+                </div>
+              </details>
+            )}
+          </div>
+
+          <p className="mt-6 flex flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t border-card-border bg-surface/60 px-6 py-3 text-[11.5px] text-muted-text">
+            <span>
+              <strong className="font-semibold text-body">Fuente:</strong> {copy.source}
+            </span>
+            <span aria-hidden>·</span>
+            <Link href="/metodologia/fuentes" className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
+              Ver metodología <ExternalLink className="size-3" aria-hidden />
+            </Link>
+          </p>
+        </section>
+      </>
+    );
+  }
 
   // Proyección: titulados observados y proyectados del sector, en los países que la tienen.
   const projectionCountries = [...new Set(kpis.proyecciones.filter((p) => p.sector === sector).map((p) => p.pais))].filter(

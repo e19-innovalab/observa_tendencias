@@ -1,19 +1,27 @@
 import Link from 'next/link';
+import { RefreshCw } from 'lucide-react';
+import { CountryFilter } from '@/components/data/CountryFilter';
 import { LinesChart } from '@/components/data/LinesChart';
-import { ErrorNote, Eyebrow, SourceLine } from '@/components/data/ui';
+import { UrlSelect } from '@/components/data/UrlSelect';
+import { ErrorNote } from '@/components/data/ui';
+import { ChartCard } from '@/components/ui/charts/ChartCard';
 import { COUNTRY_COLORS, FALLBACK_COLOR } from '@/components/ui/charts/chartTheme';
+import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
 import { ApiError } from '@/lib/api/client';
 import { getGenerationalGap } from '@/lib/api/generational';
 import { getCountries } from '@/lib/api/panorama';
+import type { Country } from '@/lib/schemas/api';
 import type { GenerationalGap } from '@/lib/schemas/generational';
 import { formatValue } from '@/lib/utils/format';
 
 const one = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const two = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Brecha generacional: desocupación joven dividida por la del total, por país y año. */
-export async function GenerationalGapView() {
+type Params = { country?: string; desde?: string; hasta?: string };
+
+export async function GenerationalGapView({ sp }: { sp?: Params }) {
   let gap: GenerationalGap;
-  let countries;
+  let countries: Country[];
   try {
     [gap, countries] = await Promise.all([getGenerationalGap(), getCountries()]);
   } catch (e) {
@@ -24,7 +32,6 @@ export async function GenerationalGapView() {
     );
   }
 
-  const names = Object.fromEntries(countries.map((country) => [country.iso3, country.name_es]));
   if (!gap.countries.some((country) => country.latest)) {
     return (
       <p className="rounded-xl border border-dashed border-card-border bg-rail px-4 py-24 text-center text-sm text-muted-text">
@@ -33,79 +40,131 @@ export async function GenerationalGapView() {
     );
   }
 
-  return <GenerationalGapSection gap={gap} names={names} />;
+  return <GenerationalGapSection gap={gap} countries={countries} sp={sp} />;
 }
 
 function GenerationalGapSection({
   gap,
-  names,
+  countries,
+  sp,
 }: {
   gap: GenerationalGap;
-  names: Record<string, string>;
+  countries: Country[];
+  sp?: Params;
 }) {
+  const names = Object.fromEntries(countries.map((country) => [country.iso3, country.name_es]));
+  const country = countries.find((c) => c.iso3 === sp?.country)?.iso3;
+  const years = [...new Set(gap.countries.flatMap((c) => c.points.map((p) => p.year)))].sort(
+    (a, b) => a - b,
+  );
+  const first = years[0];
+  const last = years.at(-1)!;
+  const pick = (value: string | undefined, fallback: number) =>
+    value && years.includes(Number(value)) ? Number(value) : fallback;
+  let from = pick(sp?.desde, first);
+  let to = pick(sp?.hasta, last);
+  if (from > to) [from, to] = [to, from];
+
   const withData = gap.countries
-    .filter((country) => country.latest)
+    .filter((c) => c.latest && (!country || c.country_iso3 === country))
     .sort((a, b) => b.latest!.ratio - a.latest!.ratio);
-  const series = withData.map((country) => ({
-    key: country.country_iso3,
-    label: names[country.country_iso3] ?? country.country_iso3,
-    color: COUNTRY_COLORS[country.country_iso3] ?? FALLBACK_COLOR,
-    points: country.points.map((point) => ({
-      period: String(point.year),
-      start: `${point.year}-01-01`,
-      value: point.ratio,
-    })),
+  const inRange = (year: number) => year >= from && year <= to;
+
+  const series = withData.map((c) => ({
+    key: c.country_iso3,
+    label: names[c.country_iso3] ?? c.country_iso3,
+    color: COUNTRY_COLORS[c.country_iso3] ?? FALLBACK_COLOR,
+    points: c.points
+      .filter((p) => inRange(p.year))
+      .map((p) => ({ period: String(p.year), start: `${p.year}-01-01`, value: p.ratio })),
   }));
 
+  const table = {
+    columns: ['País', 'Año', `${gap.youth.name} (%)`, `${gap.total.name} (%)`, 'Brecha (veces)'],
+    rows: withData.flatMap((c) =>
+      c.points
+        .filter((p) => inRange(p.year))
+        .map((p) => [
+          names[c.country_iso3] ?? c.country_iso3,
+          p.year,
+          two.format(p.youth),
+          two.format(p.total),
+          two.format(p.ratio),
+        ]),
+    ),
+  };
+
+  const yearOptions = (fallback: number) =>
+    years.map((y) => ({ value: y === fallback ? '' : String(y), label: String(y) }));
+
   return (
-    <section aria-labelledby="brecha-generacional" className="flex flex-col gap-4">
-      <div>
-        <Eyebrow>
-          {gap.youth.name} sobre {gap.total.name.toLowerCase()}
-        </Eyebrow>
-        <h1 id="brecha-generacional" className="mt-1 text-xl font-bold text-heading">
-          {gap.title}
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-body">{gap.description}</p>
-      </div>
-
-      <div className="grid gap-3 md:grid-cols-3">
-        {withData.map((country) => (
-          <div key={country.country_iso3} className="rounded-xl border border-card-border p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-heading">
-                {names[country.country_iso3] ?? country.country_iso3}
-              </span>
-              <span
-                className="text-3xl font-bold tabular-nums"
-                style={{ color: COUNTRY_COLORS[country.country_iso3] ?? FALLBACK_COLOR }}
-              >
-                {one.format(country.latest!.ratio)}×
-              </span>
+    <section aria-label={gap.title} className="flex flex-col gap-4">
+      {sp && (
+        <FilterPanel>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <FilterLabel>Países</FilterLabel>
+              <CountryFilter countries={countries} value={country ?? ''} />
             </div>
-            <p className="mt-2 text-sm text-body">{country.headline}</p>
-            <p className="mt-1.5 text-xs text-muted-text">
-              Jóvenes {formatValue(country.latest!.youth, gap.youth.unit)} · todos{' '}
-              {formatValue(country.latest!.total, gap.total.unit)}
-              {country.points.length > 1 &&
-                ` · en ${country.points[0].year} era ${one.format(country.points[0].ratio)}×`}
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <UrlSelect name="desde" label="Desde" value={from === first ? '' : String(from)} options={yearOptions(first)} />
+              <UrlSelect name="hasta" label="Hasta" value={to === last ? '' : String(to)} options={yearOptions(last)} />
+              <Link
+                href="?tab=brecha"
+                scroll={false}
+                aria-label="Limpiar filtros"
+                title="Limpiar filtros"
+                className="flex size-9 items-center justify-center rounded-lg border border-card-border bg-canvas text-label hover:border-line hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <RefreshCw className="size-4" aria-hidden />
+              </Link>
+            </div>
           </div>
-        ))}
-      </div>
+        </FilterPanel>
+      )}
 
-      <div className="flex flex-col gap-2">
-        <p className="text-xs text-muted-text">
-          Desocupación joven dividida por la general, por año (1 = sin brecha).
-        </p>
-        <LinesChart series={series} unit="ratio" ariaLabel="Brecha generacional por país y año" />
-        <SourceLine
-          source={`Fuente: ${gap.source ?? '—'} · ${gap.youth.name} y ${gap.total.name.toLowerCase()}, de las mismas encuestas de hogares`}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+        <ChartCard
+          title={`${gap.youth.name} sobre ${gap.total.name.toLowerCase()}`}
+          subtitle={gap.description}
+          table={table}
+          downloadName="brecha-generacional.csv"
+          sourceName={`${gap.source ?? '—'} · ${gap.youth.name} y ${gap.total.name.toLowerCase()}, de las mismas encuestas de hogares`}
+          updatedAt={String(last)}
+          methodologyHref="/metodologia/indicadores"
         >
-          <Link href="/metodologia/indicadores" className="text-link hover:underline">
-            ¿Qué mide?
-          </Link>
-        </SourceLine>
+          <LinesChart series={series} unit="ratio" ariaLabel="Brecha generacional por país y año" />
+        </ChartCard>
+
+        <div className="flex flex-col gap-4">
+          {withData.map((c) => (
+            <div
+              key={c.country_iso3}
+              className="rounded-xl border border-card-border bg-canvas p-5 shadow-[var(--shadow-card)]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-[12.5px] text-body">
+                  <span
+                    className="size-2.5 rounded-full"
+                    style={{ background: COUNTRY_COLORS[c.country_iso3] ?? FALLBACK_COLOR }}
+                    aria-hidden
+                  />
+                  {names[c.country_iso3] ?? c.country_iso3}
+                </span>
+                <span className="text-xl font-bold text-heading tabular-nums">
+                  {one.format(c.latest!.ratio)}×
+                </span>
+              </div>
+              <p className="mt-3 text-[13px] leading-snug font-semibold text-heading">{c.headline}</p>
+              <p className="mt-3 text-[11px] text-muted-text">
+                Jóvenes {formatValue(c.latest!.youth, gap.youth.unit)} · todos{' '}
+                {formatValue(c.latest!.total, gap.total.unit)}
+                {c.points.length > 1 &&
+                  ` · en ${c.points[0].year} era ${one.format(c.points[0].ratio)}×`}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

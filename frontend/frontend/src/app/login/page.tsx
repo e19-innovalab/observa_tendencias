@@ -19,30 +19,26 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section
-        className="hidden flex-col justify-between p-12 text-white lg:flex"
-        style={{ backgroundImage: 'var(--gradient-hero)' }}
+        className="hidden flex-col justify-between bg-brand-deep px-24 py-16 text-white lg:flex"
       >
         <Logo inverted />
-        <div className="max-w-md space-y-4">
-          <h1 className="text-3xl font-semibold leading-tight">
+        <div className="max-w-lg space-y-4">
+          <h1 className="text-xl font-bold leading-snug">
             Datos oficiales para entender el mercado laboral del Cono Sur.
           </h1>
-          <p className="text-blue-50">
+          <p className="text-white/85">
             Indicadores, ocupaciones, habilidades y proyecciones de Argentina, Chile y Uruguay, con
             la fuente y la fecha de cada dato.
           </p>
         </div>
-        <p className="text-sm text-blue-100">Observatorio de tendencias · InnovaLab</p>
+        <p className="text-sm text-white/85">Observatorio de tendencias · InnovaLab</p>
       </section>
       <section className="flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-sm space-y-8">
+        <div className="w-full max-w-md space-y-8">
           <div className="lg:hidden">
             <Logo />
           </div>
-          <div className="space-y-2">
-            <h2 className="text-2xl font-semibold text-heading">Ingresar al observatorio</h2>
-            <p className="text-sm text-muted-text">Usá la cuenta que te dio tu institución.</p>
-          </div>
+          <h2 className="text-2xl font-semibold text-heading">Ingresar al observatorio</h2>
           <Suspense fallback={<div className="h-72 animate-pulse rounded-md bg-surface-2" aria-hidden />}>
             <LoginGate searchParams={searchParams} />
           </Suspense>

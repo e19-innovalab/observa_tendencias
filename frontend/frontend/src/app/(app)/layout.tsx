@@ -8,18 +8,19 @@ import { ExperimentalTabs } from '@/components/ui/navigation/ExperimentalTabs';
 import { apiGet } from '@/lib/api/client';
 import { getToken, requireUser } from '@/lib/auth/session';
 import { AssistantStatusSchema } from '@/lib/schemas/assistant';
+import { PERMISSIONS } from '@/lib/schemas/auth';
 
 /** Lee la sesión: va dentro de un Suspense para no frenar el resto del layout. */
 async function Header() {
   await connection(); // depende de la sesión: se arma en cada request, no al prerenderizar
   const user = await requireUser();
-  return <AppHeader userName={user.full_name} userRole={user.role_label} unreadAlerts={0} canManage={user.role !== 'viewer'} />;
+  return <AppHeader userName={user.full_name} userRole={user.role_label} unreadAlerts={0} canManage={user.role !== 'viewer'} canUsers={user.permissions.includes(PERMISSIONS.manageUsers)} />;
 }
 
 async function Sticky() {
   await connection();
   const user = await requireUser();
-  return <StickyBar canManage={user.role !== 'viewer'} />;
+  return <StickyBar canManage={user.role !== 'viewer'} canUsers={user.permissions.includes(PERMISSIONS.manageUsers)} />;
 }
 
 /** Pixi (antes Dixi, Predi y Baqueano): solo si el asistente está prendido y el backend responde. */

@@ -93,7 +93,7 @@ function Secciones() {
   );
 }
 
-export function StickyBar({ canManage }: { canManage: boolean }) {
+export function StickyBar({ canManage, canUsers }: { canManage: boolean; canUsers: boolean }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -149,6 +149,11 @@ export function StickyBar({ canManage }: { canManage: boolean }) {
                 <Link href="/admin/datos" onClick={cerrar} className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt">
                   Carga de datos
                 </Link>
+                {canUsers && (
+                  <Link href="/admin/usuarios" onClick={cerrar} className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt">
+                    Gestión de usuarios
+                  </Link>
+                )}
                 <Link href="/metodologia/fuentes" onClick={cerrar} className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt">
                   Fuentes y actualización
                 </Link>
