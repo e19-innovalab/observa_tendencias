@@ -29,7 +29,7 @@ async function entrar(page) {
   await page.goto('/login');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(clave);
-  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await page.getByRole('button', { name: /^(Ingresar|Iniciar sesión)$/ }).click();
   await expect(page).toHaveURL(/\/inicio/, { timeout: 60000 });
 }
 
