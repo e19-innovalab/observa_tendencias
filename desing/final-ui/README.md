@@ -47,10 +47,31 @@ Este directorio reúne las pantallas definitivas en alta fidelidad diseñadas pa
 ---
 
 ### Sectores
-* **Propósito:** Analizar el desempeño y la dinámica laboral desagregada por actividad económica.
+* **Propósito:** Analizar el desempeño, la estructura de talento y la dinámica laboral desagregada por actividad económica.
 
-**Subvista — Índice de empleabilidad (ISE) sectorial:**
+**Subvista 1 — Índice de empleabilidad (ISE) sectorial:**
 ![Sectores ISE](./02_private-zone/2.2.1-sectores_indice-de-empleabilidad-ise-sectorial.png)
+
+**Subvista 2 — Densidad profesional:**
+![Sectores Densidad Profesional](./02_private-zone/2.2.2-sectores_densidad-profesional.png)
+
+**Subvista 3 — Personas ocupadas:**
+![Sectores Personas Ocupadas](./02_private-zone/2.2.3-sectores_personas-ocupadas.png)
+
+---
+
+### Ocupaciones
+* **Propósito:** Explorar la evolución laboral, la demanda y la composición etaria por ocupación específica.
+
+**Subvista 1 — Índice de empleabilidad (ISE):**
+![Ocupaciones ISE](./02_private-zone/2.3.1-ocupaciones_indice-de-empleabilidad-ise.png)
+
+**Subvista 2 — Brecha generacional:**
+![Ocupaciones Brecha Generacional](./02_private-zone/2.3.2-ocupaciones_brecha-generacional.png)
+
+**Subvista 3 — Ocupaciones en movimiento:**
+![Ocupaciones en Movimiento](./02_private-zone/2.3.3-ocupaciones_ocupaciones-en-movimiento.png)
+
 
 ---
 

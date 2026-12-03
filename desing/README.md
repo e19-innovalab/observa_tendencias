@@ -87,14 +87,14 @@ Se trabaja en la maquetación progresiva de pantallas, componentes y prototipos 
 | :--- | :---: | :---: |
 | Inicio *(Dashboard principal)* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
 | Panorama regional | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
-| **Sectores** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| **Sectores** *(Módulo Principal / Subvistas)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
 | ├─ *Índice de empleabilidad (ISE) sectorial* | 🟢 `COMPLETADO` |  🟢 `COMPLETADO` |
-| ├─ *Densidad profesional* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| └─ *Personas ocupadas* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| **Ocupaciones** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| ├─ *Índice de empleabilidad (ISE)* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
-| ├─ *Brecha generacional* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| ├─ *Ocupaciones en movimiento* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Densidad profesional* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
+| └─ *Personas ocupadas* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
+| **Ocupaciones** *(Módulo Principal / Subvistas)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| ├─ *Índice de empleabilidad (ISE)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |
+| ├─ *Brecha generacional* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
+| ├─ *Ocupaciones en movimiento* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
 | └─ *Detalle de Ocupación* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
 | **Habilidades y formación** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
 | ├─ *Brecha de habilidades* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
