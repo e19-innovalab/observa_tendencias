@@ -24,7 +24,7 @@ function initials(name: string) {
 export function AppHeader({ userName, userRole, unreadAlerts, canManage, canUsers }: Props) {
   return (
     <header className="border-b border-card-border bg-canvas">
-      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
+      <div className="mx-auto flex h-[60px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
         <Link
           href="/inicio"
           className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -43,7 +43,7 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage, canUser
               name="q"
               aria-label="Buscar indicador, ocupación o habilidad"
               placeholder="Buscar indicador, ocupación o habilidad..."
-              className="h-10 w-full rounded-lg border border-card-border bg-canvas pr-3 pl-10 text-[13px] text-body transition-colors placeholder:text-placeholder hover:border-line focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="h-8 w-full rounded-lg border border-card-border bg-canvas pr-3 pl-10 text-[13px] text-body transition-colors placeholder:text-placeholder hover:border-line focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
           </div>
         </form>
@@ -110,7 +110,7 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage, canUser
           )}
 
           <div className="flex items-center gap-1.5 border-l border-card-border pl-2 sm:ml-1 sm:gap-2.5 sm:pl-3">
-            <span className="flex size-10 items-center justify-center rounded-full bg-brand text-[12px] font-bold tracking-wide text-white">
+            <span className="flex size-8 items-center justify-center rounded-full bg-brand text-[12px] font-bold tracking-wide text-white">
               {initials(userName)}
             </span>
             <span className="hidden leading-tight md:block">

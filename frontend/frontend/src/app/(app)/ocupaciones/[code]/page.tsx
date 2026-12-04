@@ -257,7 +257,7 @@ export default async function OcupacionDetallePage({ params, searchParams }: Pro
 
   return (
     <>
-      <PageHero
+      <PageHero compact
         align="left"
         breadcrumbs={[
           { label: 'Inicio', href: '/inicio' },

@@ -107,7 +107,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
   if (tab !== 'ocupaciones') {
     return (
       <>
-        <PageHero title="Ocupaciones" description={TAB_DESCRIPTIONS[tab]} />
+        <PageHero compact title="Ocupaciones" description={TAB_DESCRIPTIONS[tab]} />
         <Page>
           <div className="space-y-6">
             {tabs}
@@ -240,7 +240,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
 
   return (
     <>
-      <PageHero title="Ocupaciones" description={TAB_DESCRIPTIONS.ocupaciones} />
+      <PageHero compact title="Ocupaciones" description={TAB_DESCRIPTIONS.ocupaciones} />
 
       <Page>
         <div className="space-y-4">

@@ -11,6 +11,7 @@ import {
 import { CountryFilter } from '@/components/data/CountryFilter';
 import { PageSkeleton } from '@/components/data/PageSkeleton';
 import { HeadGear, SectorKpisView } from '@/components/data/SectorKpisView';
+import { PageHero } from '@/components/ui/layout/PageHero';
 import {
   ChartLayout,
   ErrorNote,
@@ -52,6 +53,14 @@ const TABS = [
 
 const YEARS_OFFERED = 3;
 
+const hero = (
+  <PageHero
+    compact
+    title="Sectores"
+    description="Explora qué sectores productivos concentran mayor empleo, mejor empleabilidad y distinta densidad de personas tituladas para orientar decisiones laborales y formativas."
+  />
+);
+
 const SECTOR_STYLE: Record<string, { icon: LucideIcon; className: string }> = {
   technology: { icon: MonitorPlay, className: 'bg-sector-tech-soft text-sector-tech' },
   energy: { icon: Zap, className: 'bg-sector-energy-soft text-sector-energy' },
@@ -89,9 +98,12 @@ export default function SectoresPage({
   searchParams: Promise<SearchParams>;
 }) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <SectoresContent searchParams={searchParams} />
-    </Suspense>
+    <>
+      {hero}
+      <Suspense fallback={<PageSkeleton />}>
+        <SectoresContent searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

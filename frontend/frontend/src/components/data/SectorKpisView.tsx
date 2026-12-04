@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { ProjectionChart, type ProjectionRow } from '@/components/ui/charts/ProjectionChart';
 import { TrendLineChart } from '@/components/ui/charts/TrendLineChart';
 import { COUNTRY_COLORS, FALLBACK_COLOR } from '@/components/ui/charts/chartTheme';
-import { ChipGroup, SelectParam } from '@/components/data/UrlControls';
+import { SelectParam } from '@/components/data/UrlControls';
 import { ErrorNote } from '@/components/data/ui';
 import { getCountries } from '@/lib/api/panorama';
 import { getSectorKpis } from '@/lib/api/graduatesExtended';
@@ -269,11 +269,11 @@ function TabTable({
 
 export async function SectorKpisView({
   sp,
-  mode = 'all',
+  mode,
 }: {
   sp: SearchParams;
   /** Acota la vista a una de las pestañas de Sectores. */
-  mode?: 'all' | 'densidad' | 'ocupados';
+  mode: 'densidad' | 'ocupados' | 'genero' | 'titulados';
 }) {
   let kpis: Kpis, catalog;
   try {
@@ -327,7 +327,7 @@ export async function SectorKpisView({
   const percent = (v: number) => `${one.format(v)}%`;
   const number = (v: number) => whole.format(v);
 
-  if (mode !== 'all') {
+  if (mode === 'densidad' || mode === 'ocupados') {
     const copy = TAB_COPY[mode];
     const field: NumericField = mode === 'densidad' ? 'densidad' : 'ocupados';
     const format = mode === 'densidad' ? (v: number) => one.format(v) : number;
@@ -491,53 +491,18 @@ export async function SectorKpisView({
 
   return (
     <>
-      <section className="rounded-xl border border-card-border bg-canvas p-4">
-        <ChipGroup name="country" label="País" value={country ?? ''} options={countryOptions} />
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <SelectParam
-            name="anio"
-            label="Año de las tablas"
-            value={year ? String(year) : ''}
-            placeholder="Último con datos"
-            options={years.map((y) => ({ value: String(y), label: String(y) }))}
-          />
+      {mode === 'titulados' && (
+        <section className="rounded-xl border border-card-border bg-canvas p-4">
           <SelectParam
             name="sector_kpi"
             label="Sector de los gráficos"
             value={sector}
             options={allSectors.map((s) => ({ value: s, label: s }))}
           />
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-card-border bg-rail p-4 text-sm text-body">
-        <p className="flex items-center gap-2 font-semibold text-heading">
-          <Info className="size-4" aria-hidden /> Alcance
-        </p>
-        <p className="mt-1">{kpis.nota}</p>
-      </section>
-
-      {(mode === 'all' || mode === 'densidad') && (
-        <Section
-          title="Densidad profesional"
-          text="Titulados del año por cada 1.000 personas ocupadas en el sector. Alto significa que se forma mucha gente en relación con el empleo actual. Es aproximada: en Energía compara carreras que incluyen electricidad y minería con el empleo de electricidad y gas, así que no se lee como valor absoluto."
-        >
-          <SectorTable
-            sectors={allSectors}
-            countries={countries}
-            columns={[{ key: 'v', label: '' }]}
-            cell={cellFor('densidad', (v) => one.format(v))}
-          />
-          <div className="border-t border-card-border p-5">
-            <h3 className="mb-2 text-sm font-semibold text-heading">
-              {sector}: titulados por cada 1.000 ocupados
-            </h3>
-            <TrendLineChart data={lineRows('densidad')} series={lineSeries} unit="number" />
-          </div>
-        </Section>
+        </section>
       )}
 
-      {mode === 'all' && (
+      {mode === 'genero' && (
         <Section
           title="Salarios y brecha salarial"
           text="Ingreso mensual promedio de las personas asalariadas en dólares a paridad de poder adquisitivo (OIT). La brecha es cuánto menos ganan las mujeres que los varones; negativa significa que ganan más. Compara promedios sin ajustar por ocupación ni horas, y en sectores chicos puede variar mucho."
@@ -565,21 +530,7 @@ export async function SectorKpisView({
         </Section>
       )}
 
-      {(mode === 'all' || mode === 'ocupados') && (
-        <Section
-          title="Personas ocupadas"
-          text="Personas ocupadas por sector según la OIT. Un sector de Economía del conocimiento incluye Información y comunicación, que también es Tecnología, así que los sectores no se suman."
-        >
-          <SectorTable
-            sectors={allSectors}
-            countries={countries}
-            columns={[{ key: 'v', label: '' }]}
-            cell={cellFor('ocupados', number)}
-          />
-        </Section>
-      )}
-
-      {mode === 'all' && (!country || country === 'ARG') && kpis.cep_xxi.length > 0 && (
+      {mode === 'genero' && (!country || country === 'ARG') && kpis.cep_xxi.length > 0 && (
         <Section title="Argentina: empleo privado registrado y salarios (CEP-XXI)" text={kpis.cep_nota}>
           {kpis.dolar_oficial && (
             <p className="border-b border-card-border px-5 py-3 text-sm text-body">
@@ -614,7 +565,7 @@ export async function SectorKpisView({
         </Section>
       )}
 
-      {mode === 'all' && (
+      {mode === 'titulados' && (
         <Section
           title="Titulados por sector, con proyección"
           text="Serie de titulados del sector y proyección orientativa. Solo hay proyección con al menos 12 años de historia sin huecos, por eso hoy es solo para Chile. Elegí el sector arriba."
