@@ -84,7 +84,7 @@ export function PageHero({
               className={cn(
                 'font-bold tracking-tight text-white',
                 compact
-                  ? 'text-[24px] leading-tight sm:text-[28px]'
+                  ? 'text-[20px] leading-[1.1]'
                   : centered
                     ? 'text-[32px] leading-tight sm:text-[40px]'
                     : 'text-[29px] leading-tight sm:text-[36px]',

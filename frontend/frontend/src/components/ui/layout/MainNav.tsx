@@ -3,7 +3,8 @@
 import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Briefcase, ChevronDown, Factory, Globe, Lightbulb, Menu, User, X } from 'lucide-react';
+import { BarChart3, Briefcase, ChevronDown, Factory, Globe, Lightbulb, Menu, Sparkles, User, X } from 'lucide-react';
+import { openPixi } from '@/components/assistant/pixi';
 import { cn } from '@/lib/utils';
 
 export const ITEMS = [
@@ -237,6 +238,15 @@ export function MainNav() {
         <Suspense fallback={<NavFallback />}>
           <NavItems />
         </Suspense>
+        <button
+          type="button"
+          onClick={openPixi}
+          aria-label="Abrir a Pixi"
+          className="ml-auto hidden h-7 shrink-0 items-center gap-1.5 xl:flex rounded-full bg-brand px-3.5 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <Sparkles className="size-4" aria-hidden />
+          Pixi
+        </button>
       </div>
       <div className="lg:hidden">
         <Suspense fallback={null}>
