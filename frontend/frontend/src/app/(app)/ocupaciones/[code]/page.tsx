@@ -454,7 +454,7 @@ export default async function OcupacionDetallePage({ params, searchParams }: Pro
             </section>
 
             <section className="rounded-xl border border-card-border bg-canvas p-5 shadow-[var(--shadow-card)]">
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {selected && (

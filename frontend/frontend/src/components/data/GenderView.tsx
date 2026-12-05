@@ -395,7 +395,7 @@ export async function GenderView({ sp, tab }: { sp: SearchParams; tab: GenderTab
             <FilterLabel className="w-20">Países</FilterLabel>
             <CountryFilter countries={catalog} value={country ?? ''} />
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <UrlSelect
               name="anio"
               label="Año"

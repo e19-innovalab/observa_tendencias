@@ -26,12 +26,12 @@ export function SkillsCloud({
     <div>
       <ul className="flex flex-wrap gap-2">
         {shown.map((skill) => (
-          <li key={skill.skill_code}>
+          <li key={skill.skill_code} className="max-w-full">
             <span
               title={skill.skill_type_label ?? 'Habilidad ESCO'}
-              className="inline-flex items-center gap-2 rounded-full border border-card-border bg-canvas px-3 py-1.5 text-[11.5px] text-body"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-card-border bg-canvas px-3 py-1.5 text-[11.5px] text-body"
             >
-              <span className="max-w-[26rem] truncate">{skill.name}</span>
+              <span className="max-w-[26rem] min-w-0 truncate">{skill.name}</span>
               {skill.weight !== null && skill.weight !== undefined && (
                 <span className="rounded-full bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-muted-text">
                   {formatNumber(skill.weight, 2)}

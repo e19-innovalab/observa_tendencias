@@ -105,6 +105,14 @@ function toSeries(points: ObservationPoint[], countries: Country[]): LineSeries[
     .filter((s) => s.points.length > 0);
 }
 
+function noResults(q: string) {
+  return (
+    <p className="rounded-xl border border-dashed border-card-border bg-surface px-4 py-16 text-center text-sm text-muted-text">
+      No encontramos resultados para “{q}”.
+    </p>
+  );
+}
+
 async function PanoramaContent({ sp }: { sp: SearchParams }) {
   await io(); // el año actual se lee en cada request
   const thisYear = new Date().getFullYear();
@@ -128,6 +136,7 @@ async function PanoramaContent({ sp }: { sp: SearchParams }) {
           `${i.name} ${i.code} ${i.domain_label} ${i.description ?? ''}`.toLowerCase().includes(query),
         )
       : undefined;
+    if (query && !byQuery) return noResults(sp.q!.trim());
     const indicator =
       indicators.find((i) => i.code === sp.indicator) ??
       byQuery ??

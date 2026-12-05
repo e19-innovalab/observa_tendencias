@@ -43,7 +43,7 @@ export function OccupationChangeCards({
         </span>
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
         {shown.map((occupation) => {
           const isActive = occupation.occupation_code === activeCode;
           return (

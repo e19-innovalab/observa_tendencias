@@ -2,7 +2,10 @@ import { ChevronDown, Info } from 'lucide-react';
 import Link from 'next/link';
 import { HowCalculated } from '@/components/methodology/HowCalculated';
 import { ChartHeader, ChartLayout, ErrorNote, Eyebrow, RailCard, SourceLine, Stat } from '@/components/data/ui';
+import { CountryFilter } from '@/components/data/CountryFilter';
 import { UrlSeg } from '@/components/data/UrlSeg';
+import { UrlSelect } from '@/components/data/UrlSelect';
+import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
 import { ApiError } from '@/lib/api/client';
 import { getCountries, getSectors } from '@/lib/api/panorama';
 import { getSkillGaps, getSkillGroupGaps } from '@/lib/api/skills';
@@ -190,6 +193,26 @@ export async function SkillGapsView({ sp: params }: { sp: SearchParams }) {
 
   return (
     <>
+      <FilterPanel className="mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <FilterLabel className="w-20">Países</FilterLabel>
+            <CountryFilter countries={countries} value={sp.country ?? ''} reset={['sel', 'anio']} withAll={false} />
+          </div>
+          {years.length > 1 && (
+            <UrlSelect
+              name="anio"
+              label="Año"
+              value={sp.anio ?? ''}
+              reset={['sel']}
+              options={years.map((y) => ({
+                value: y === years.at(-1) ? '' : String(y),
+                label: String(y),
+              }))}
+            />
+          )}
+        </div>
+      </FilterPanel>
       <ChartHeader
         eyebrow={`Demanda vs formación · crecimiento anual${year ? ` · ${year}` : ''}`}
         title={
@@ -207,24 +230,6 @@ export async function SkillGapsView({ sp: params }: { sp: SearchParams }) {
         controls={
           <>
             <UrlSeg name="nivel" label="Nivel" value={sp.nivel ?? ''} options={LEVELS} />
-            <UrlSeg
-              name="country"
-              label="País"
-              value={sp.country ?? ''}
-              options={countries.map((c) => ({ value: c.iso3, label: c.name_es }))}
-              reset={['sel', 'anio']}
-            />
-            {years.length > 1 && (
-              <UrlSeg
-                name="anio"
-                label="Año"
-                value={sp.anio ?? ''}
-                options={years.map((y) => ({
-                  value: y === years.at(-1) ? '' : String(y),
-                  label: String(y),
-                }))}
-              />
-            )}
             <UrlSeg
               name="sector"
               label="Sector"

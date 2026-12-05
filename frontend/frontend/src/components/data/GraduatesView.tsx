@@ -2,7 +2,9 @@ import { Info } from 'lucide-react';
 import Link from 'next/link';
 import { ProjectionChart, type ProjectionRow } from '@/components/ui/charts/ProjectionChart';
 import { COUNTRY_COLORS } from '@/components/ui/charts/chartTheme';
-import { ChipGroup, Segmented, SelectParam } from '@/components/data/UrlControls';
+import { CountryFilter } from '@/components/data/CountryFilter';
+import { Segmented, SelectParam } from '@/components/data/UrlControls';
+import { FilterLabel } from '@/components/ui/filters/FilterPanel';
 import { ErrorNote } from '@/components/data/ui';
 import { getCountries, getSectors } from '@/lib/api/panorama';
 import {
@@ -171,13 +173,14 @@ export async function GraduatesView({ sp }: { sp: SearchParams }) {
   }));
   const filters = (
     <section className="rounded-xl border border-card-border bg-canvas p-4">
-      <ChipGroup
-        name="country"
-        label="País"
-        value={country ?? ''}
-        options={countryOptions}
-        reset={['carrera', 'desde', 'hasta', 'institucion']}
-      />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <FilterLabel className="w-20">Países</FilterLabel>
+        <CountryFilter
+          countries={catalogCountries}
+          value={country ?? ''}
+          reset={['carrera', 'desde', 'hasta', 'institucion']}
+        />
+      </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectParam
           name="anio"

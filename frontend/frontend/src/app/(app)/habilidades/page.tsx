@@ -151,6 +151,12 @@ async function ProjectionsContent() {
 
   return (
     <>
+      <InfoNote tone="warning" title="Alcance de las proyecciones">
+        La API todavía no publica proyecciones de brechas de habilidades. Esta pestaña muestra las
+        proyecciones de egresados disponibles: solo Chile, con series 2026–2029. Se actualizará
+        cuando el observatorio publique proyecciones de demanda y oferta formativa por habilidad.
+      </InfoNote>
+
       <section aria-label="Indicadores proyectados" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={`Proyección de egresados ${lastYear ?? ''}`}
@@ -248,12 +254,6 @@ async function ProjectionsContent() {
           </div>
         </section>
       )}
-
-      <InfoNote tone="warning" title="Alcance de las proyecciones">
-        La API todavía no publica proyecciones de brechas de habilidades. Esta pestaña muestra las
-        proyecciones de egresados disponibles: solo Chile, con series 2026–2029. Se actualizará
-        cuando el observatorio publique proyecciones de demanda y oferta formativa por habilidad.
-      </InfoNote>
 
       <DataSourceFooter
         source="Graduados · proyecciones del observatorio"

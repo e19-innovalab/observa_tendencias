@@ -353,7 +353,7 @@ export async function SectorKpisView({
               <FilterLabel className="w-20">Países</FilterLabel>
               <CountryFilter countries={catalog} value={country ?? ''} />
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <UrlSelect
                 name="anio"
                 label="Año"
@@ -379,13 +379,6 @@ export async function SectorKpisView({
             <SectorChips sp={sp} sectors={sectors} value={chosen} />
           </div>
         </FilterPanel>
-
-        <section className="rounded-xl bg-info-soft/60 px-6 py-5 text-[12.5px] leading-relaxed text-body">
-          <p className="flex items-center gap-2 text-[14px] font-semibold text-brand">
-            <Info className="size-4.5" aria-hidden /> Alcance
-          </p>
-          <p className="mt-1.5 pl-6.5">{kpis.nota}</p>
-        </section>
 
         <section className="overflow-hidden rounded-xl border border-card-border bg-canvas">
           <div className="px-6 pt-6">
@@ -440,6 +433,13 @@ export async function SectorKpisView({
               Ver metodología <ExternalLink className="size-3" aria-hidden />
             </Link>
           </p>
+        </section>
+
+        <section className="rounded-xl bg-info-soft/60 px-6 py-5 text-[12.5px] leading-relaxed text-body">
+          <p className="flex items-center gap-2 text-[14px] font-semibold text-brand">
+            <Info className="size-4.5" aria-hidden /> Alcance
+          </p>
+          <p className="mt-1.5 pl-6.5">{kpis.nota}</p>
         </section>
       </>
     );

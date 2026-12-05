@@ -1,9 +1,16 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 type Option = { value: string; label: string };
+
+function Pending() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span className="ml-1.5 inline-block size-3 animate-spin rounded-full border-2 border-current border-t-transparent align-[-2px]" aria-hidden />
+  ) : null;
+}
 
 /** Control segmentado que guarda la elección en la URL (?name=value); vacío = sin parámetro. */
 export function UrlSeg({
@@ -48,6 +55,7 @@ export function UrlSeg({
           }`}
         >
           {o.label}
+          <Pending />
         </Link>
       ))}
     </div>

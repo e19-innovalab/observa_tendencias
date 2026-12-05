@@ -52,7 +52,7 @@ export default async function GeneroPage({
     <>
       <PageHero compact
         title="Género"
-        description="Participación de las mujeres en la formación y el empleo por sector, sus brechas y el diagnóstico de paridad en Argentina, Chile y Uruguay."
+        description="Participación de las mujeres en la formación y el empleo por sector, sus brechas y el diagnóstico de paridad en Argentina, Chile y Uruguay. Hay poca información oficial con datos por sexo y casi nada sobre discapacidad e inclusión."
       />
       <Page>
         <div className="space-y-6">
