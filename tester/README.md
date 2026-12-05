@@ -56,7 +56,7 @@ Abiertos de severidad alta:
 | Entorno | Frontend | API | Base |
 |---|---|---|---|
 | Producción (equipo) | https://predix-silk.vercel.app (`frontend/frontend`) | https://observa-tendencias.onrender.com | Supabase |
-| Producción (frontend_minimal) | https://observa-tendencias.vercel.app | la misma | Supabase |
+| Test (frontend_minimal - testing mode) | https://observa-tendencias.vercel.app | la misma | Supabase |
 | Local | http://localhost:3000 | http://localhost:8010 | Postgres 17 en Docker |
 
 La API está en el plan gratuito de Render: se apaga sin uso y la primera consulta tarda cerca de
