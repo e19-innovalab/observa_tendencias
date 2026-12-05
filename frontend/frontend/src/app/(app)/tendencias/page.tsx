@@ -88,7 +88,7 @@ export default async function TendenciasPage({ searchParams }: { searchParams: P
   if (errorMessage || countries.length === 0 || indicators.length === 0) {
     return (
       <>
-        <PageHero
+        <PageHero compact
           title="Tendencias"
           description="Seguí la evolución de los indicadores socioeconómicos, laborales y educativos de Argentina, Chile y Uruguay."
         />
@@ -213,7 +213,7 @@ export default async function TendenciasPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHero
+      <PageHero compact
         title="Tendencias"
         description="Seguí la evolución de los indicadores socioeconómicos, laborales y educativos de Argentina, Chile y Uruguay, y compará su proyección."
       />

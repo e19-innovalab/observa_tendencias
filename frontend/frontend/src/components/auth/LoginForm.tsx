@@ -21,8 +21,8 @@ export function LoginForm({ next }: { next: string }) {
           autoComplete="email"
           required
           defaultValue={state.email}
-          className="w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm text-body placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-focus"
-          placeholder="nombre@institucion.org"
+          className="h-12 w-full border-b border-transparent bg-info-soft/60 px-4 text-sm text-body placeholder:text-placeholder focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-focus"
+          placeholder="nombre@correo.com"
         />
       </div>
       <div className="space-y-1.5">
@@ -36,7 +36,7 @@ export function LoginForm({ next }: { next: string }) {
             type={ver ? 'text' : 'password'}
             autoComplete="current-password"
             required
-            className="w-full rounded-md border border-line bg-white py-2.5 pr-11 pl-3 text-sm text-body focus-visible:outline-2 focus-visible:outline-focus [&::-ms-reveal]:hidden"
+            className="h-12 w-full border-b border-line bg-info-soft/60 pr-12 pl-4 text-sm text-body focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-focus [&::-ms-reveal]:hidden"
           />
           <button
             type="button"
@@ -60,11 +60,11 @@ export function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        className="h-12 w-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
-        {pending ? 'Ingresando…' : 'Ingresar'}
+        {pending ? 'Ingresando…' : 'Iniciar sesión'}
       </button>
-      <p className="text-xs text-muted-text">
+      <p className="border-t border-card-border pt-5 text-xs text-muted-text">
         Las cuentas las crea un administrador del observatorio. Si no tenés acceso o olvidaste tu
         contraseña, escribile a quien administra tu institución.
       </p>

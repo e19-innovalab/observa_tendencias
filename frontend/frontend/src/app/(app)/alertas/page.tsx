@@ -49,7 +49,7 @@ export default function AlertasPage({
 }) {
   return (
     <>
-      <PageHero
+      <PageHero compact
         title="Alertas"
         description="Cambios que el observatorio detecta solo después de cada actualización de datos: variaciones fuera de lo habitual, cambios de tendencia, ocupaciones que cambian de nivel en el ISE y fuentes que dejaron de actualizarse."
       />

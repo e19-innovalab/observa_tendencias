@@ -90,7 +90,7 @@ export async function generateMetadata({
 export default function MetodologiaPage({ params }: { params: Promise<{ tema: string }> }) {
   return (
     <>
-      <PageHero
+      <PageHero compact
         title="Metodología"
         description="Cómo se calcula cada dato del observatorio. Los textos y parámetros salen de la misma configuración que usa el cálculo, así que siempre coinciden con lo que se ve en pantalla."
       />

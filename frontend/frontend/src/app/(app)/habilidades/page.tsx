@@ -43,7 +43,6 @@ type SearchParams = {
 const TABS = [
   { id: 'gaps', label: 'Brechas de Habilidades' },
   { id: 'titulados', label: 'Titulados' },
-  { id: 'sectores', label: 'Indicadores por sector' },
   { id: 'projections', label: 'Proyecciones' },
 ];
 
@@ -59,7 +58,7 @@ export default async function HabilidadesPage({
 
   return (
     <>
-      <PageHero
+      <PageHero compact
         title="Habilidades y formación"
         description="Identificá las brechas entre la demanda del mercado laboral y la formación disponible, y anticipá las necesidades futuras."
       />
@@ -79,9 +78,10 @@ export default async function HabilidadesPage({
 
         <Suspense fallback={<PageSkeleton />}>
           {tab === 'titulados' ? (
-            <GraduatesView sp={sp} />
-          ) : tab === 'sectores' ? (
-            <SectorKpisView sp={sp} />
+            <>
+              <GraduatesView sp={sp} />
+              <SectorKpisView sp={sp} mode="titulados" />
+            </>
           ) : tab === 'projections' ? (
             <ProjectionsView />
           ) : (

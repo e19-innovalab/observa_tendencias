@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Activity, Briefcase, Globe2, GraduationCap, Layers, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowRight, Activity, BookOpen, Briefcase, Globe2, GraduationCap, Layers, Sparkles, TrendingUp, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { QuickAccess } from '@/lib/ui-types';
 
@@ -11,6 +11,8 @@ const ICONS = {
   trend: TrendingUp,
   pulse: Activity,
   sparkles: Sparkles,
+  user: User,
+  book: BookOpen,
 };
 
 /** Accesos rápidos del inicio: 4 tarjetas y una destacada de ancho completo. */

@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { GenderView, type GenderTab } from '@/components/data/GenderView';
 import { PageSkeleton } from '@/components/data/PageSkeleton';
+import { SectorKpisView } from '@/components/data/SectorKpisView';
 import { Page } from '@/components/data/ui';
 import { PageHero } from '@/components/ui/layout/PageHero';
 import { SectionTabs } from '@/components/ui/navigation/SectionTabs';
@@ -17,8 +18,8 @@ type SearchParams = {
 };
 
 const TABS = [
-  { id: 'titulados', label: 'Titulados por sexo' },
   { id: 'ocupados', label: 'Personas ocupadas y salarios' },
+  { id: 'titulados', label: 'Titulados por sexo' },
 ];
 
 async function Datos({
@@ -31,7 +32,12 @@ async function Datos({
   // Es una página privada con datos vivos: no debe servirse desde caché estática.
   await connection();
   const sp = await searchParams;
-  return <GenderView sp={sp} tab={tab} />;
+  return (
+    <>
+      <GenderView sp={sp} tab={tab} />
+      {tab === 'ocupados' && <SectorKpisView sp={sp} mode="genero" />}
+    </>
+  );
 }
 
 export default async function GeneroPage({
@@ -40,11 +46,11 @@ export default async function GeneroPage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const tab: GenderTab = sp.tab === 'ocupados' ? 'ocupados' : 'titulados';
+  const tab: GenderTab = sp.tab === 'titulados' ? 'titulados' : 'ocupados';
 
   return (
     <>
-      <PageHero
+      <PageHero compact
         title="Género"
         description="Participación de las mujeres en la formación y el empleo por sector, sus brechas y el diagnóstico de paridad en Argentina, Chile y Uruguay."
       />

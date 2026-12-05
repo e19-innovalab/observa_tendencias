@@ -18,6 +18,7 @@ type Props = {
   actions?: ReactNode;
   /** Panel lateral derecho, como la tarjeta de puntaje del detalle de ocupación. */
   children?: ReactNode;
+  compact?: boolean;
 };
 
 /** Héroe de sección: fondo de marca, título protagonista y contenido contextual. */
@@ -29,15 +30,23 @@ export function PageHero({
   leading,
   actions,
   children,
+  compact = false,
 }: Props) {
-  const centered = align === 'center';
+  const centered = !compact && align === 'center';
 
   return (
-    <section className="text-white" style={{ backgroundImage: 'var(--gradient-hero)' }}>
+    <section
+      className="text-white"
+      style={{
+        backgroundImage: compact
+          ? 'linear-gradient(100deg, var(--color-brand) 0%, var(--color-brand-deep) 100%)'
+          : 'var(--gradient-hero)',
+      }}
+    >
       <div
         className={cn(
           'mx-auto max-w-[1600px] px-4 sm:px-6',
-          centered ? 'py-9 text-center sm:py-11' : 'py-8',
+          compact ? 'py-4' : centered ? 'py-9 text-center sm:py-11' : 'py-8',
         )}
       >
         <div
@@ -74,9 +83,11 @@ export function PageHero({
             <h1
               className={cn(
                 'font-bold tracking-tight text-white',
-                centered
-                  ? 'text-[32px] leading-tight sm:text-[40px]'
-                  : 'text-[29px] leading-tight sm:text-[36px]',
+                compact
+                  ? 'text-[20px] leading-[1.1]'
+                  : centered
+                    ? 'text-[32px] leading-tight sm:text-[40px]'
+                    : 'text-[29px] leading-tight sm:text-[36px]',
               )}
             >
               {title}
@@ -85,8 +96,9 @@ export function PageHero({
             {description && (
               <p
                 className={cn(
-                  'mt-3 text-[13.5px] leading-relaxed text-blue-50/90',
-                  centered ? 'mx-auto max-w-[860px] sm:text-[14px]' : 'max-w-[680px]',
+                  'text-[13.5px] leading-relaxed text-blue-50/90',
+                  compact ? 'mt-2 max-w-[640px]' : 'mt-3',
+                  centered ? 'mx-auto max-w-[860px] sm:text-[14px]' : !compact && 'max-w-[680px]',
                 )}
               >
                 {description}

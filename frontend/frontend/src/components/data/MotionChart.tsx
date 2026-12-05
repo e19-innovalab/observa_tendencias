@@ -49,7 +49,17 @@ type Tip = { x: number; y: number; text: string } | null;
  * Burbujas animadas al estilo Gapminder: una por gran grupo de ocupaciones y país, que se mueven año a año.
  * Clic en una burbuja: deja su recorrido marcado.
  */
-export function MotionChart({ data, names }: { data: MotionPage; names: Record<string, string> }) {
+export function MotionChart({
+  data,
+  names,
+  controls,
+  hint,
+}: {
+  data: MotionPage;
+  names: Record<string, string>;
+  controls?: React.ReactNode;
+  hint?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
   const last = data.years.length - 1;
@@ -152,6 +162,7 @@ export function MotionChart({ data, names }: { data: MotionPage; names: Record<s
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="text-[10.5px] font-bold tracking-[0.08em] text-label uppercase">Tamaño: {data.size.label}</span>
         {countries.map((c) => (
           <button
             key={c}
@@ -164,7 +175,8 @@ export function MotionChart({ data, names }: { data: MotionPage; names: Record<s
             {names[c] ?? c}
           </button>
         ))}
-        <span className="text-xs text-muted-text">Tamaño: {data.size.label.toLowerCase()} · clic en una burbuja para ver su recorrido</span>
+        <span className="text-xs text-muted-text">· clic en una burbuja para ver su recorrido</span>
+        {controls && <div className="ml-auto">{controls}</div>}
       </div>
 
       <div ref={box} className="relative">
@@ -277,8 +289,9 @@ export function MotionChart({ data, names }: { data: MotionPage; names: Record<s
           </div>
         </div>
       </div>
+      {hint && <p className="max-w-3xl text-xs leading-relaxed text-muted-text">{hint}</p>}
 
-      <div>
+      <div className="mt-2 border-t border-card-border pt-4">
         <p className="mb-1 text-xs font-medium text-muted-text">Grupos de ocupaciones · tocá uno para ver qué ocupaciones incluye</p>
         <ul className="grid items-start gap-x-6 text-xs text-body sm:grid-cols-2">
           {data.groups.map((g) => (
@@ -303,9 +316,9 @@ export function MotionChart({ data, names }: { data: MotionPage; names: Record<s
         </ul>
       </div>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer text-body hover:text-heading">Ver los datos de {year}</summary>
-        <div className="mt-2 overflow-x-auto">
+      <details className="rounded-xl border border-card-border text-sm">
+        <summary className="cursor-pointer px-4 py-3 font-semibold text-heading">Ver los datos de {year}</summary>
+        <div className="overflow-x-auto px-4 pb-4">
           <table className="w-full min-w-[520px] text-left text-xs">
             <thead className="text-muted-text">
               <tr>

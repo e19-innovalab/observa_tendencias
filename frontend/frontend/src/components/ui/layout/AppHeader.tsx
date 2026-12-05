@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bell, BookOpen, ChevronDown, LogOut, Search } from 'lucide-react';
+import { Bell, BookOpen, ChevronDown, LogOut, Search, Settings } from 'lucide-react';
 import { PixiButton } from '@/components/assistant/PixiButton';
 import { logout } from '@/lib/auth/actions';
 
@@ -9,6 +9,7 @@ type Props = {
   userRole: string;
   unreadAlerts: number;
   canManage: boolean;
+  canUsers: boolean;
 };
 
 function initials(name: string) {
@@ -20,15 +21,15 @@ function initials(name: string) {
     .join('');
 }
 
-export function AppHeader({ userName, userRole, unreadAlerts, canManage }: Props) {
+export function AppHeader({ userName, userRole, unreadAlerts, canManage, canUsers }: Props) {
   return (
     <header className="border-b border-card-border bg-canvas">
-      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
+      <div className="mx-auto flex h-[60px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-6">
         <Link
           href="/inicio"
           className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
-          <Image src="/predix-horizontal.svg" alt="Predix" width={126} height={36} priority className="h-9 w-auto" />
+          <Image src="/predix-horizontal.svg" alt="Predix" width={126} height={36} priority className="h-8 w-auto sm:h-9" />
         </Link>
 
         <form action="/panorama" role="search" className="hidden min-w-0 flex-1 justify-center lg:flex">
@@ -42,13 +43,15 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage }: Props
               name="q"
               aria-label="Buscar indicador, ocupación o habilidad"
               placeholder="Buscar indicador, ocupación o habilidad..."
-              className="h-10 w-full rounded-lg border border-card-border bg-canvas pr-3 pl-10 text-[13px] text-body transition-colors placeholder:text-placeholder hover:border-line focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="h-8 w-full rounded-lg border border-card-border bg-canvas pr-3 pl-10 text-[13px] text-body transition-colors placeholder:text-placeholder hover:border-line focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
           </div>
         </form>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <PixiButton />
+          <div className="hidden sm:block">
+            <PixiButton />
+          </div>
           <Link
             href="/alertas"
             className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium text-body hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus"
@@ -73,20 +76,29 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage }: Props
 
           {canManage && (
           <details data-menu className="group relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-body transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-              Administración
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-body transition-colors hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden" aria-label="Administración">
+              <Settings className="size-4 text-muted-text sm:hidden" aria-hidden />
+              <span className="hidden sm:inline">Administración</span>
               <ChevronDown
-                className="size-3.5 text-muted-text transition-transform group-open:rotate-180"
+                className="hidden size-3.5 text-muted-text transition-transform group-open:rotate-180 sm:block"
                 aria-hidden
               />
             </summary>
-            <div className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-card-border bg-canvas py-1 shadow-lg">
+            <div className="absolute -right-6 z-30 mt-2 w-56 sm:right-0 overflow-hidden rounded-xl border border-card-border bg-canvas py-1 shadow-lg">
               <Link
                 href="/admin/datos"
                 className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus"
               >
                 Carga de datos
               </Link>
+              {canUsers && (
+                <Link
+                  href="/admin/usuarios"
+                  className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                  Gestión de usuarios
+                </Link>
+              )}
               <Link
                 href="/metodologia/fuentes"
                 className="block px-4 py-2.5 text-[13px] text-body hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-focus"
@@ -97,8 +109,8 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage }: Props
           </details>
           )}
 
-          <div className="ml-1 flex items-center gap-2.5 border-l border-card-border pl-2.5 sm:pl-3">
-            <span className="flex size-10 items-center justify-center rounded-full bg-brand text-[12px] font-bold tracking-wide text-white">
+          <div className="flex items-center gap-1.5 border-l border-card-border pl-2 sm:ml-1 sm:gap-2.5 sm:pl-3">
+            <span className="flex size-8 items-center justify-center rounded-full bg-brand text-[12px] font-bold tracking-wide text-white">
               {initials(userName)}
             </span>
             <span className="hidden leading-tight md:block">

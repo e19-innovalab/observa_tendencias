@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { CountryFilter } from '@/components/data/CountryFilter';
 import { PageSkeleton } from '@/components/data/PageSkeleton';
+import { SectorChips } from '@/components/data/SectorKpisView';
 import { GenerationalGapView } from '@/components/data/GenerationalGapView';
 import { OccupationMotionView } from '@/components/data/OccupationMotionView';
 import {
-  ChartHeader,
   ChartLayout,
   ErrorNote,
   Eyebrow,
@@ -17,7 +18,9 @@ import {
   buttonCls,
 } from '@/components/data/ui';
 import { UrlSeg } from '@/components/data/UrlSeg';
-import { InfoNote } from '@/components/ui/feedback/InfoNote';
+import { HowCalculated } from '@/components/methodology/HowCalculated';
+import { IseWeightsCard } from '@/components/methodology/IseWeightsCard';
+import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
 import { DataSourceFooter } from '@/components/ui/layout/DataSourceFooter';
 import { PageHero } from '@/components/ui/layout/PageHero';
 import { SectionTabs } from '@/components/ui/navigation/SectionTabs';
@@ -27,26 +30,18 @@ import { getEmployability } from '@/lib/api/employability';
 import { getCountries, getSectors } from '@/lib/api/panorama';
 import type {
   Country,
-  DimensionRange,
   EmployabilityItem,
   EmployabilityPage,
   Sector,
 } from '@/lib/schemas/api';
 import { cn } from '@/lib/utils';
-import { formatDate, formatNumber, formatScore } from '@/lib/utils/format';
+import { formatDate, formatScore } from '@/lib/utils/format';
 
 export const metadata: Metadata = { title: 'Ocupaciones' };
 
 /** Filas país × ocupación: alcanza para el sector más grande (≈55 ocupaciones × 3). */
 const MAX_ROWS = 300;
 const YEARS_OFFERED = 3;
-
-const TONES: Record<string, BadgeTone> = {
-  net_demand: 'brand',
-  salary_ppp: 'info',
-  insertion_rate: 'neutral',
-  automation_risk: 'warning',
-};
 
 const LEVEL_TONES: Record<string, BadgeTone> = {
   high: 'success',
@@ -56,15 +51,18 @@ const LEVEL_TONES: Record<string, BadgeTone> = {
 
 type SearchParams = {
   tab?: string;
+  country?: string;
   sector?: string;
   year?: string;
   orden?: string;
   sel?: string;
   burbujas?: string;
+  desde?: string;
+  hasta?: string;
 };
 
 const TABS = [
-  { id: 'ocupaciones', label: 'Ocupaciones' },
+  { id: 'ocupaciones', label: 'Índice de empleabilidad (ISE)' },
   { id: 'brecha', label: 'Brecha generacional' },
   { id: 'movimiento', label: 'Ocupaciones en movimiento' },
 ];
@@ -88,11 +86,6 @@ type DotRow = {
   scored: EmployabilityItem[];
 };
 
-function weightValue(range: DimensionRange): string {
-  if (!range.has_source || range.effective_weight === 0) return 'En espera de fuente';
-  return `+${formatNumber(range.effective_weight * 100, 1)}%`;
-}
-
 export default function OcupacionesPage({
   searchParams,
 }: {
@@ -114,7 +107,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
   if (tab !== 'ocupaciones') {
     return (
       <>
-        <PageHero title="Ocupaciones" description={TAB_DESCRIPTIONS[tab]} />
+        <PageHero compact title="Ocupaciones" description={TAB_DESCRIPTIONS[tab]} />
         <Page>
           <div className="space-y-6">
             {tabs}
@@ -125,7 +118,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                 </p>
               }
             >
-              {tab === 'brecha' ? <GenerationalGapView /> : <OccupationMotionView sp={sp} />}
+              {tab === 'brecha' ? <GenerationalGapView sp={sp} /> : <OccupationMotionView sp={sp} />}
             </Suspense>
           </div>
         </Page>
@@ -154,12 +147,15 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
   const sectorParam = sectors.find((sector) => sector.sector_code === sp.sector)?.sector_code;
   const featured = sectorParam ? undefined : true;
   const yearParam = sp.year && /^\d{4}$/.test(sp.year) ? Number(sp.year) : undefined;
+  const country = countries.find((c) => c.iso3 === sp.country)?.iso3;
+  const shown = country ? countries.filter((c) => c.iso3 === country) : countries;
 
   let chartData: EmployabilityPage;
   try {
     chartData = await getEmployability({
       sector: sectorParam,
       featured,
+      countries: country ? [country] : undefined,
       year: yearParam,
       view: 'all',
       limit: MAX_ROWS,
@@ -230,6 +226,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
   const sectorScope = sectorParam ? ` · ${sectorName}` : '';
   const href = (code: string) => {
     const params = new URLSearchParams();
+    if (country) params.set('country', country);
     if (sectorParam) params.set('sector', sectorParam);
     if (sp.orden) params.set('orden', sp.orden);
     if (sp.year) params.set('year', sp.year);
@@ -237,59 +234,56 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
     return `/ocupaciones?${params.toString()}`;
   };
 
-  const ranges = chartData.dimension_ranges;
   const updatedAt = formatDate(
     [...(chartData.items ?? []).map((item) => item.computed_at)].sort().at(-1) ?? null,
   );
 
   return (
     <>
-      <PageHero title="Ocupaciones" description={TAB_DESCRIPTIONS.ocupaciones} />
+      <PageHero compact title="Ocupaciones" description={TAB_DESCRIPTIONS.ocupaciones} />
 
       <Page>
         <div className="space-y-4">
           {tabs}
 
-          <ChartHeader
-            eyebrow={`Índice de empleabilidad (ISE) · ${year ?? ''} · ${sectorName ?? 'ocupaciones destacadas'}`}
-            title="La misma ocupación, tres países"
-            subtitle="Cada fila es una ocupación y cada punto, su ISE en un país (0 a 100). Cuanto más larga la línea, más difiere entre países."
-            controls={
-              <>
-                <UrlSeg
-                  name="sector"
-                  label="Conjunto"
-                  value={sectorParam ?? ''}
-                  options={[
-                    { value: '', label: 'Destacadas' },
-                    ...sectors.map((sector) => ({
-                      value: sector.sector_code,
-                      label: sector.name,
-                    })),
-                  ]}
+          <FilterPanel>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <FilterLabel>Países</FilterLabel>
+                  <CountryFilter countries={countries} value={country ?? ''} reset={['sel']} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {yearOptions.length > 1 && (
+                    <>
+                      <FilterLabel>Año</FilterLabel>
+                      <UrlSeg name="year" label="Año" value={yearValue} options={yearOptions} reset={['sel']} />
+                    </>
+                  )}
+                  {(country || sectorParam || sp.year || sp.orden) && (
+                    <Link
+                      href="/ocupaciones"
+                      scroll={false}
+                      className="rounded-md px-2 py-1 text-[12.5px] font-semibold text-link hover:underline"
+                    >
+                      Limpiar filtros
+                    </Link>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <FilterLabel>Sectores</FilterLabel>
+                <SectorChips
+                  sp={sp}
+                  param="sector"
+                  value={sectorParam}
+                  sectors={sectors.map((s) => s.name)}
+                  codes={sectors.map((s) => s.sector_code)}
                   reset={['sel']}
                 />
-                <UrlSeg
-                  name="orden"
-                  label="Orden"
-                  value={sp.orden === 'diferencia' ? 'diferencia' : ''}
-                  options={[
-                    { value: '', label: 'Mayor ISE' },
-                    { value: 'diferencia', label: 'Mayor diferencia' },
-                  ]}
-                />
-                {yearOptions.length > 1 && (
-                  <UrlSeg
-                    name="year"
-                    label="Año"
-                    value={yearValue}
-                    options={yearOptions}
-                    reset={['sel']}
-                  />
-                )}
-              </>
-            }
-          />
+              </div>
+            </div>
+          </FilterPanel>
 
           <ChartLayout
           stickyRail
@@ -299,28 +293,54 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                 No hay ocupaciones con ISE en este conjunto.
               </p>
             ) : (
+              <>
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-4 border-b border-card-border pb-4">
+                <div>
+                  <h2 className="text-[18px] leading-tight font-semibold text-heading">
+                    La misma ocupación, tres países
+                  </h2>
+                  <p className="mt-1.5 text-[12.5px] text-muted-text">
+                    Cada fila es una ocupación y cada punto, su ISE en un país (0 a 100). Cuanto más
+                    larga la línea, más difiere entre países.
+                    {year ? ` · ${year}` : ''}
+                    {sectorName ? ` · ${sectorName}` : ''}
+                  </p>
+                  <p className="mt-3 flex flex-wrap items-center gap-3.5 text-[11.5px] text-body">
+                    <span className="font-bold tracking-[0.08em] text-label uppercase">País:</span>
+                    {shown.map((c) => (
+                      <span key={c.iso3} className="inline-flex items-center gap-1.5">
+                        <span
+                          className="size-2.5 rounded-full"
+                          style={{ background: COUNTRY_COLORS[c.iso3] ?? FALLBACK_COLOR }}
+                          aria-hidden
+                        />
+                        {c.name_es}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+                <UrlSeg
+                  name="orden"
+                  label="Orden"
+                  value={sp.orden === 'diferencia' ? 'diferencia' : ''}
+                  options={[
+                    { value: '', label: 'Mayor ISE' },
+                    { value: 'diferencia', label: 'Mayor diferencia' },
+                  ]}
+                />
+              </div>
               <div className="overflow-x-auto">
-                <div className="min-w-[34rem] pr-8">
-                  <div className="grid grid-cols-[minmax(8rem,260px)_minmax(0,1fr)] gap-4 px-2 pb-1.5 text-[11px] text-label">
-                    <span className="flex flex-wrap gap-3.5">
-                      {countries.map((country) => (
-                        <span key={country.iso3} className="inline-flex items-center gap-1.5">
-                          <span
-                            className="size-2.5 rounded-full"
-                            style={{
-                              background: COUNTRY_COLORS[country.iso3] ?? FALLBACK_COLOR,
-                            }}
-                            aria-hidden
-                          />
-                          {country.iso3}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="flex justify-between">
-                      {ticks.map((tick) => (
-                        <span key={tick}>{tick}</span>
-                      ))}
-                    </span>
+                <div className="min-w-[34rem]">
+                  <div className="flex items-center pb-1.5 text-[10.5px] font-bold tracking-[0.08em] text-label uppercase">
+                    <div className="grid flex-1 grid-cols-[minmax(8rem,260px)_minmax(0,1fr)] gap-4 px-2">
+                      <span>Ocupaciones {sectorParam ? '' : 'destacadas'}</span>
+                      <span className="flex justify-between font-medium tracking-normal normal-case">
+                        {ticks.map((tick) => (
+                          <span key={tick}>{tick}</span>
+                        ))}
+                      </span>
+                    </div>
+                    <span className="w-16 shrink-0 text-center">Acción</span>
                   </div>
                   <ul>
                     {rows.map((row) => {
@@ -372,9 +392,8 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                             href={`/ocupaciones/${row.code}`}
                             aria-label={`Abrir la ficha de ${row.name}`}
                             title="Ver detalle"
-                            className="flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-semibold whitespace-nowrap text-brand hover:bg-brand/10"
+                            className="flex h-8 w-16 shrink-0 items-center justify-center rounded-md text-brand hover:bg-brand/10"
                           >
-                            <span className="hidden sm:inline">Ver detalle</span>
                             <ArrowRight className="size-4" aria-hidden />
                           </Link>
                         </li>
@@ -382,14 +401,15 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                     })}
                   </ul>
                   <SourceLine
-                    source={`${rows.length} ocupaciones${unscored ? ` (${unscored} sin ISE por falta de datos)` : ''} · Fuentes: ILOSTAT, SIMEL (INE Chile) y OIT (2025)`}
+                    source={`${rows.length} ocupaciones${unscored ? ` (${unscored} sin ISE por falta de datos)` : ''} · Fuente: ILOSTAT, SIMEL (INE Chile) y OIT (2025)`}
                   >
                     <Link href="/metodologia/ise" className="text-link hover:underline">
-                      ¿Cómo se calcula el ISE?
+                      Ver metodología
                     </Link>
                   </SourceLine>
                 </div>
               </div>
+              </>
             )
           }
           rail={
@@ -409,7 +429,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                   Dimensiones del ISE, evolución y habilidades
                 </p>
                 <div>
-                  {countries.map((country) => {
+                  {shown.map((country) => {
                     const item = selected.items.find(
                       (candidate) => candidate.country_iso3 === country.iso3,
                     );
@@ -443,38 +463,9 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
           }
         />
 
-        <div className="mt-8">
-          <InfoNote title="Nota metodológica: ponderación dinámica del ISE">
-            <p>
-              El índice redistribuye los pesos cuando un componente no tiene fuente disponible. Para{' '}
-              {year ?? 'el año seleccionado'} la demanda neta aporta{' '}
-              {formatNumber(
-                (ranges.find((range) => range.dimension === 'net_demand')?.effective_weight ?? 0) *
-                  100,
-                1,
-              )}
-              %, el salario PPA{' '}
-              {formatNumber(
-                (ranges.find((range) => range.dimension === 'salary_ppp')?.effective_weight ?? 0) *
-                  100,
-                1,
-              )}
-              % y el riesgo de IA{' '}
-              {formatNumber(
-                (ranges.find((range) => range.dimension === 'automation_risk')?.effective_weight ??
-                  0) * 100,
-                1,
-              )}
-              %. La tasa de inserción sigue en espera de una fuente oficial.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {ranges.map((range) => (
-                <Badge key={range.dimension} tone={TONES[range.dimension] ?? 'neutral'}>
-                  {range.label} · {weightValue(range)}
-                </Badge>
-              ))}
-            </div>
-          </InfoNote>
+        <div className="mt-8 space-y-4">
+          <IseWeightsCard />
+          <HowCalculated types={['employability_index']} title="¿Cómo se calcula el ISE?" />
         </div>
 
         <DataSourceFooter
