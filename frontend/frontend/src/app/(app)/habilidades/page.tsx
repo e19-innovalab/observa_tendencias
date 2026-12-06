@@ -11,6 +11,7 @@ import { PageHero } from '@/components/ui/layout/PageHero';
 import { SectionHeading } from '@/components/ui/layout/SectionHeading';
 import { SectionTabs } from '@/components/ui/navigation/SectionTabs';
 import { PageSkeleton } from '@/components/data/PageSkeleton';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { GraduatesView } from '@/components/data/GraduatesView';
 import { SectorKpisView } from '@/components/data/SectorKpisView';
 import { SkillGapsView } from '@/components/data/SkillGapsView';
@@ -194,7 +195,9 @@ async function ProjectionsContent() {
         methodologyHref="/panorama-regional"
       >
         {chartRows.length > 0 ? (
-          <TrendLineChart data={chartRows} series={chartSeries} unit="persons" />
+          <FullscreenChart title="Proyección de egresados" legend={chartSeries}>
+            <TrendLineChart data={chartRows} series={chartSeries} unit="persons" />
+          </FullscreenChart>
         ) : (
           <p className="rounded-lg border border-dashed border-card-border bg-surface px-4 py-10 text-center text-sm text-muted-text">
             La API no devolvió proyecciones de egresados.

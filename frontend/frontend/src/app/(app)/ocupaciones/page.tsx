@@ -118,7 +118,7 @@ async function OcupacionesContent({ searchParams }: { searchParams: Promise<Sear
                 </p>
               }
             >
-              {tab === 'brecha' ? <GenerationalGapView sp={sp} /> : <OccupationMotionView sp={sp} />}
+              {tab === 'brecha' ? <GenerationalGapView sp={sp} expand /> : <OccupationMotionView sp={sp} expand />}
             </Suspense>
           </div>
         </Page>

@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { UrlSelect } from '@/components/data/UrlSelect';
 import { FilterLabel, FilterPanel } from '@/components/ui/filters/FilterPanel';
 import { cn } from '@/lib/utils';
@@ -417,7 +418,9 @@ export async function SectorKpisView({
                     ))}
                   </p>
                   <div className="rounded-lg bg-canvas p-3">
-                    <TrendLineChart data={history} series={historySeries} unit="number" />
+                    <FullscreenChart title={`${sector}: titulados por cada 1.000 ocupados`} legend={historySeries}>
+                      <TrendLineChart data={history} series={historySeries} unit="number" />
+                    </FullscreenChart>
                   </div>
                 </div>
               </details>
@@ -525,7 +528,9 @@ export async function SectorKpisView({
           />
           <div className="border-t border-card-border p-5">
             <h3 className="mb-2 text-sm font-semibold text-heading">{sector}: brecha salarial por año</h3>
-            <TrendLineChart data={lineRows('brecha_salarial_pct')} series={lineSeries} unit="percent" />
+            <FullscreenChart title={`${sector}: brecha salarial por año`} legend={lineSeries}>
+              <TrendLineChart data={lineRows('brecha_salarial_pct')} series={lineSeries} unit="percent" />
+            </FullscreenChart>
           </div>
         </Section>
       )}
@@ -553,13 +558,17 @@ export async function SectorKpisView({
           <div className="grid gap-6 border-t border-card-border p-5 lg:grid-cols-2">
             <div>
               <h3 className="mb-2 text-sm font-semibold text-heading">{sector}: puestos de trabajo</h3>
-              <TrendLineChart data={cepLine('puestos')} series={cepSeries('Puestos')} unit="number" />
+              <FullscreenChart title={`${sector}: puestos de trabajo`}>
+                <TrendLineChart data={cepLine('puestos')} series={cepSeries('Puestos')} unit="number" />
+              </FullscreenChart>
             </div>
             <div>
               <h3 className="mb-2 text-sm font-semibold text-heading">
                 {sector}: salario real ({kpis.cep_base} = 100)
               </h3>
-              <TrendLineChart data={cepLine('indice_real')} series={cepSeries('Salario real')} unit="number" />
+              <FullscreenChart title={`${sector}: salario real (${kpis.cep_base} = 100)`}>
+                <TrendLineChart data={cepLine('indice_real')} series={cepSeries('Salario real')} unit="number" />
+              </FullscreenChart>
             </div>
           </div>
         </Section>
@@ -580,7 +589,9 @@ export async function SectorKpisView({
                 <h3 className="mb-2 text-sm font-semibold text-heading">
                   {sector} · {chart.country}
                 </h3>
-                <ProjectionChart data={chart.rows} color={COUNTRY_COLORS[chart.country] ?? FALLBACK_COLOR} />
+                <FullscreenChart title={`${sector} · ${chart.country}`}>
+                  <ProjectionChart data={chart.rows} color={COUNTRY_COLORS[chart.country] ?? FALLBACK_COLOR} />
+                </FullscreenChart>
               </div>
             ))
           )}

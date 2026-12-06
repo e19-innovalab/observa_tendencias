@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChevronDown, ExternalLink, RefreshCw } from 'lucide-react';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { MotionChart } from '@/components/data/MotionChart';
 import { ErrorNote } from '@/components/data/ui';
 import { UrlSeg } from '@/components/data/UrlSeg';
@@ -11,7 +12,7 @@ import { getCountries } from '@/lib/api/panorama';
 
 type SearchParams = { burbujas?: string; country?: string };
 
-export async function OccupationMotionView({ sp }: { sp: SearchParams }) {
+export async function OccupationMotionView({ sp, expand = false }: { sp: SearchParams; expand?: boolean }) {
   let motion, countries;
   try {
     [motion, countries] = await Promise.all([getMotion(sp.burbujas), getCountries()]);
@@ -41,6 +42,27 @@ export async function OccupationMotionView({ sp }: { sp: SearchParams }) {
     .filter(Boolean)
     .join(' ');
   const resetHref = sp.burbujas ? `?tab=movimiento&burbujas=${sp.burbujas}` : '?tab=movimiento';
+
+  const chart = (
+    <MotionChart
+      key={`${motion.y.key}-${country ?? ''}`}
+      data={data}
+      names={names}
+      hint={hint}
+      controls={
+        <UrlSeg
+          name="burbujas"
+          label="Indicador"
+          value={motion.y.key === motion.y_options[0]?.key ? '' : motion.y.key}
+          options={motion.y_options.map((option, index) => ({
+            value: index === 0 ? '' : option.key,
+            label: option.short_label ?? option.label,
+          }))}
+          reset={[]}
+        />
+      }
+    />
+  );
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="motion-title">
@@ -72,24 +94,7 @@ export async function OccupationMotionView({ sp }: { sp: SearchParams }) {
           </div>
         </div>
         <div className="px-5 pt-4 pb-5">
-          <MotionChart
-            key={`${motion.y.key}-${country ?? ''}`}
-            data={data}
-            names={names}
-            hint={hint}
-            controls={
-              <UrlSeg
-                name="burbujas"
-                label="Indicador"
-                value={motion.y.key === motion.y_options[0]?.key ? '' : motion.y.key}
-                options={motion.y_options.map((option, index) => ({
-                  value: index === 0 ? '' : option.key,
-                  label: option.short_label ?? option.label,
-                }))}
-                reset={[]}
-              />
-            }
-          />
+          {expand ? <FullscreenChart title={motion.title}>{chart}</FullscreenChart> : chart}
         </div>
         <footer className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t border-card-border bg-surface px-5 py-3 text-[10.5px] text-muted-text">
           <span>

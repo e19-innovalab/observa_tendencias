@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Download, LineChart as LineChartIcon, Table2 } from 'lucide-react';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { TrendLineChart } from '@/components/ui/charts/TrendLineChart';
 import type { ChartRow, ChartSeries } from '@/components/ui/charts/chartTheme';
 import { cn } from '@/lib/utils';
@@ -106,7 +107,9 @@ export function GenderHistory({
         {ind.rows.length === 0 ? (
           <p className="p-4 text-sm text-muted-text">No hay datos de este indicador.</p>
         ) : view === 'chart' ? (
-          <TrendLineChart data={ind.rows} series={shown} unit={ind.unit} />
+          <FullscreenChart title={`${title} · ${ind.label}`} legend={shown}>
+            <TrendLineChart data={ind.rows} series={shown} unit={ind.unit} />
+          </FullscreenChart>
         ) : (
           <div className="max-h-[22rem] overflow-auto">
             <table className="w-full min-w-[28rem] text-left text-[12.5px]">

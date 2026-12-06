@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { OccupationChangeCards } from '@/components/data/OccupationChangeCards';
 import { OccupationJumpSelect } from '@/components/data/OccupationJumpSelect';
 import { SectorPicker } from '@/components/data/SectorPicker';
@@ -536,7 +537,9 @@ export default async function OcupacionDetallePage({ params, searchParams }: Pro
                 updatedAt={updatedAt}
                 methodologyHref="/metodologia/ise"
               >
-                <TrendLineChart data={historyRows} series={historySeries} unit="index_0_1" />
+                <FullscreenChart title={`Evolución del ISE · ${profile.occupation.name}`} legend={historySeries}>
+                  <TrendLineChart data={historyRows} series={historySeries} unit="index_0_1" />
+                </FullscreenChart>
               </ChartCard>
             )}
           </>

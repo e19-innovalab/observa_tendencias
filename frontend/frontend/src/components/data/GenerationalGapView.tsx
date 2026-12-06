@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { RefreshCw } from 'lucide-react';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { LinesChart } from '@/components/data/LinesChart';
 import { UrlSelect } from '@/components/data/UrlSelect';
 import { ErrorNote } from '@/components/data/ui';
@@ -19,7 +20,7 @@ const two = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFr
 
 type Params = { country?: string; desde?: string; hasta?: string };
 
-export async function GenerationalGapView({ sp }: { sp?: Params }) {
+export async function GenerationalGapView({ sp, expand = false }: { sp?: Params; expand?: boolean }) {
   let gap: GenerationalGap;
   let countries: Country[];
   try {
@@ -40,17 +41,19 @@ export async function GenerationalGapView({ sp }: { sp?: Params }) {
     );
   }
 
-  return <GenerationalGapSection gap={gap} countries={countries} sp={sp} />;
+  return <GenerationalGapSection gap={gap} countries={countries} sp={sp} expand={expand} />;
 }
 
 function GenerationalGapSection({
   gap,
   countries,
   sp,
+  expand,
 }: {
   gap: GenerationalGap;
   countries: Country[];
   sp?: Params;
+  expand: boolean;
 }) {
   const names = Object.fromEntries(countries.map((country) => [country.iso3, country.name_es]));
   const country = countries.find((c) => c.iso3 === sp?.country)?.iso3;
@@ -133,7 +136,13 @@ function GenerationalGapSection({
           updatedAt={String(last)}
           methodologyHref="/metodologia/indicadores"
         >
-          <LinesChart series={series} unit="ratio" ariaLabel="Brecha generacional por país y año" />
+          {expand ? (
+            <FullscreenChart title="Brecha generacional por país y año">
+              <LinesChart series={series} unit="ratio" ariaLabel="Brecha generacional por país y año" />
+            </FullscreenChart>
+          ) : (
+            <LinesChart series={series} unit="ratio" ariaLabel="Brecha generacional por país y año" />
+          )}
         </ChartCard>
 
         <div className="flex flex-col gap-4">

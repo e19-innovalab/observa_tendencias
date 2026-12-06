@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ProjectionChart, type ProjectionRow } from '@/components/ui/charts/ProjectionChart';
 import { COUNTRY_COLORS } from '@/components/ui/charts/chartTheme';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { Segmented, SelectParam } from '@/components/data/UrlControls';
 import { FilterLabel } from '@/components/ui/filters/FilterPanel';
 import { ErrorNote } from '@/components/data/ui';
@@ -490,7 +491,9 @@ export async function GraduatesView({ sp }: { sp: SearchParams }) {
             )}
           </div>
           <div className="mt-4">
-            <ProjectionChart data={rows} color={COUNTRY_COLORS[COUNTRY_ISO[pais]] ?? '#475569'} />
+            <FullscreenChart title={`${titleCase(nombre)} · ${institution ? institution.institucion : titleCase(pais)}`}>
+              <ProjectionChart data={rows} color={COUNTRY_COLORS[COUNTRY_ISO[pais]] ?? '#475569'} />
+            </FullscreenChart>
           </div>
           {!institution && (
             <div className="mt-6">
