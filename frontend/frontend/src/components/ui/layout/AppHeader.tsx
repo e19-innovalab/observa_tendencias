@@ -49,7 +49,7 @@ export function AppHeader({ userName, userRole, unreadAlerts, canManage, canUser
         </form>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <div className="hidden sm:block">
+          <div className="hidden sm:block xl:hidden">
             <PixiButton />
           </div>
           <Link

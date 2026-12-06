@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { io } from 'next/cache';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CountryFilter } from '@/components/data/CountryFilter';
+import { FullscreenChart } from '@/components/data/FullscreenChart';
 import { ChipGroup, CountTabs, PillGroup } from '@/components/data/UrlControls';
 import { YearRange } from '@/components/data/YearRange';
 import { LinesChart, type LineSeries } from '@/components/data/LinesChart';
@@ -721,13 +722,15 @@ export default async function PanoramaRegionalPage({
             controls={controls}
           >
             {series.length ? (
-              <LinesChart
-                key={`${code ?? entry.key}-${frequency}-${series.length}-${variant ?? ''}`}
-                series={series}
-                unit={unit}
-                mode={hasProjection ? 'focus' : 'toggle'}
-                ariaLabel={`${entry.name} en ${series.map((item) => item.label).join(', ')}`}
-              />
+              <FullscreenChart title={entry.name}>
+                <LinesChart
+                  key={`${code ?? entry.key}-${frequency}-${series.length}-${variant ?? ''}`}
+                  series={series}
+                  unit={unit}
+                  mode={hasProjection ? 'focus' : 'toggle'}
+                  ariaLabel={`${entry.name} en ${series.map((item) => item.label).join(', ')}`}
+                />
+              </FullscreenChart>
             ) : (
               <p className="py-16 text-center text-[12.5px] text-muted-text">
                 No hay datos observados para esta combinación de filtros. Probá con otro período o
