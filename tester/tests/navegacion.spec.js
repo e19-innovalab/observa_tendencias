@@ -91,8 +91,8 @@ test('el menu experimentales se cierra al elegir', async ({ page }) => {
 test('genero muestra las dos secciones', async ({ page }) => {
   await entrar(page);
   await page.goto('/genero');
-  await expect(page.getByRole('heading', { name: 'Titulados por sexo' })).toBeVisible();
-  await page.getByRole('link', { name: 'Personas ocupadas y salarios' }).click();
-  await expect(page).toHaveURL(/tab=ocupados/);
   await expect(page.getByRole('heading', { name: 'Personas ocupadas y salarios' })).toBeVisible();
+  await page.getByRole('link', { name: 'Titulados por sexo' }).click();
+  await expect(page).toHaveURL(/tab=titulados/);
+  await expect(page.getByRole('heading', { name: 'Titulados por sexo' })).toBeVisible();
 });
