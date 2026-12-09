@@ -97,7 +97,7 @@ Se trabaja en la maquetación progresiva de pantallas, componentes y prototipos 
 | ├─ *Ocupaciones en movimiento* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
 | └─ *Detalle de Ocupación* | 🟢 `COMPLETADO` | 🟡 `EN PROCESO` |
 | **Habilidades y formación** *(Módulo Principal / Subvistas)* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
-| ├─ *Brecha de habilidades* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
+| ├─ *Brecha de habilidades* | 🟡 `EN PROCESO` | 🟢 `COMPLETADO` |
 | ├─ *Titulados* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
 | └─ *Tendencia de titulados por carrera* | 🟡 `EN PROCESO` | ⚪ `PENDIENTE` |
 | **Género** *(Módulo Principal / Subvistas)* | 🟢 `COMPLETADO` | 🟢 `COMPLETADO` |

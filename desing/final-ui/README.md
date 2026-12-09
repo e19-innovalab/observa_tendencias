@@ -72,6 +72,13 @@ Este directorio reúne las pantallas definitivas en alta fidelidad diseñadas pa
 **Subvista 3 — Ocupaciones en movimiento:**
 ![Ocupaciones en Movimiento](./02_private-zone/2.3.3-ocupaciones_ocupaciones-en-movimiento.png)
 
+---
+
+### Habilidades y Formación
+* **Propósito:** Identificar las brechas entre la demanda del mercado laboral y la oferta formativa para anticipar necesidades futuras de talento.
+
+**Subvista 1 — Brecha de habilidades:**
+![Habilidades y Formación - Brecha de habilidades](./02_private-zone/2.5.1-habilidades-y-formacion_brecha-de-habilidades.png)
 
 ---
 
