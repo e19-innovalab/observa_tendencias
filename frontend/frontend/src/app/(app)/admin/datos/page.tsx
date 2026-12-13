@@ -30,6 +30,7 @@ export default function DatosPage({ searchParams }: { searchParams: Promise<Sear
   return (
     <>
       <PageHero
+        compact
         title="Carga de datos"
         description="Subí un archivo para revisarlo antes de cargarlo y consultá el historial de todo lo que se leyó, descargó o cargó a mano en el observatorio."
       />
