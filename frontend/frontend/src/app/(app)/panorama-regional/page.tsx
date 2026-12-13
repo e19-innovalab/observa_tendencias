@@ -248,6 +248,7 @@ export default async function PanoramaRegionalPage({
     return (
       <>
         <PageHero
+          compact
           title="Panorama Regional"
           description="Analiza y compara la evolución de indicadores socioeconómicos, laborales y educativos en Argentina, Chile y Uruguay a través de datos históricos y proyecciones."
         />
@@ -283,6 +284,7 @@ export default async function PanoramaRegionalPage({
     return (
       <>
         <PageHero
+          compact
           title="Panorama Regional"
           description="Analiza y compara la evolución de indicadores socioeconómicos, laborales y educativos en Argentina, Chile y Uruguay a través de datos históricos y proyecciones."
         />
@@ -659,6 +661,7 @@ export default async function PanoramaRegionalPage({
   return (
     <>
       <PageHero
+        compact
         title="Panorama Regional"
         description="Analiza y compara la evolución de indicadores socioeconómicos, laborales y educativos en Argentina, Chile y Uruguay a través de datos históricos y proyecciones."
       />
