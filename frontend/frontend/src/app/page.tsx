@@ -11,7 +11,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { Logo } from '@/components/brand/Logo';
+import { LandingFooter } from '@/components/ui/layout/LandingFooter';
+import { LandingHeader } from '@/components/ui/layout/LandingHeader';
 import { DEFAULT_SECTOR_STYLE, SECTOR_STYLE } from '@/components/sectors/sectorIcons';
 import { getCountries, getDashboardSummary, getSectors } from '@/lib/api/panorama';
 import { getOccupations } from '@/lib/api/skills';
@@ -80,20 +81,7 @@ function Heading({ tag, text, sub }: { tag: string; text: string; sub?: string }
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-        <div className={cn(box, 'flex items-center justify-between gap-6 py-3')}>
-          <div className="flex items-center gap-8">
-            <Logo />
-            <nav aria-label="Secciones" className="hidden gap-6 text-sm text-body md:flex">
-              <a href="#que-encontras" className="hover:text-heading">Qué podés encontrar</a>
-              <a href="#como-funciona" className="hover:text-heading">Cómo funciona</a>
-              <a href="#fuentes" className="hover:text-heading">Fuentes</a>
-              <a href="#alcance" className="hover:text-heading">Alcance</a>
-            </nav>
-          </div>
-          <Link href={ENTER} className="rounded-md bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-hover">Ingresar</Link>
-        </div>
-      </header>
+      <LandingHeader />
 
       <main>
         <section className="bg-surface">
@@ -226,15 +214,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="bg-heading">
-        <div className={cn(box, 'flex flex-wrap items-center justify-between gap-4 py-6 text-xs text-white/70')}>
-          <div className="flex flex-wrap items-center gap-5">
-            <Image src="/predix-horizontal-blanco.svg" alt="Predix" width={112} height={32} className="h-8 w-auto" />
-            <p>Observatorio Predictivo de Tendencias Laborales y Educativas · Argentina, Chile y Uruguay · Innova Lab</p>
-          </div>
-          <Link href="/metodologia/fuentes" className="font-semibold text-white hover:underline">Metodología y fuentes</Link>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }
