@@ -65,8 +65,9 @@ export function LoginForm({ next }: { next: string }) {
         {pending ? 'Ingresando…' : 'Iniciar sesión'}
       </button>
       <p className="border-t border-card-border pt-5 text-xs text-muted-text">
-        Las cuentas las crea un administrador del observatorio. Si no tenés acceso o olvidaste tu
-        contraseña, escribile a quien administra tu institución.
+        Credenciales para Demo Day: Ingrese con los siguientes datos.
+        Usuario: demoday@example.com
+        Contraseña: demoday123
       </p>
     </form>
   );
